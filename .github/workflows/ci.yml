@@ -7,6 +7,12 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -21,6 +27,20 @@ jobs:
 
       - name: Install dependencies
         run: deno install --frozen
+
+      # The repository is public: fail on any committed secret. --redact keeps
+      # the matched value out of the public job log.
+      - name: Scan for committed secrets
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "${RUNNER_TEMP}"
+          curl -sSfLO "${base}/${archive}"
+          curl -sSfLO "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          tar -xzf "${archive}" gitleaks
+          "${RUNNER_TEMP}/gitleaks" dir "${GITHUB_WORKSPACE}" \
+            --config "${GITHUB_WORKSPACE}/.gitleaks.toml" --redact --no-banner
 
       - name: Format check
         run: deno task fmt --check

@@ -133,4 +133,40 @@ describe("RequestInspector", () => {
     expect(writeText).toHaveBeenCalledWith(JSON.stringify({ k: 20 }, null, 2))
     expect(toast.success).toHaveBeenCalledWith("Copied")
   })
+
+  it("never shows or copies the API token from the Code sheet", async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+    const token = `tok-${crypto.randomUUID()}`
+
+    render(
+      <RequestInspector
+        request={{
+          method: "GET",
+          path: "/indexes",
+          url: "http://localhost:8080/indexes",
+          headers: { Authorization: `Bearer ${token}` },
+        }}
+      />,
+    )
+
+    await user.click(screen.getByRole("button", { name: "Code" }))
+    const shell = (await screen.findAllByTestId("json-editor")).find((node) =>
+      node.getAttribute("data-language") === "shell"
+    ) as HTMLTextAreaElement
+
+    expect(shell.value).toContain("Bearer $ASPECTED_TOKEN")
+    expect(document.body.innerHTML).not.toContain(token)
+
+    const shellHost = shell.closest("[data-slot=json-editor-mock]")
+    await user.click(
+      within(shellHost as HTMLElement).getByRole("button", { name: "Copy" }),
+    )
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText.mock.calls[0][0]).not.toContain(token)
+  })
 })

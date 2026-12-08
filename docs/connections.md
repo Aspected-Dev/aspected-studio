@@ -50,7 +50,9 @@ proxy is required when Studio is not same-origin. Bundled Studio under
 `/studio/` shares the API origin, so CORS is not needed for that path.
 
 If the server uses a static API token, paste it in the connection dialog. Studio
-sends `Authorization: Bearer <token>`.
+sends `Authorization: Bearer <token>`. Studio never displays the token: the
+Request Inspector's curl uses `$ASPECTED_TOKEN` in its place (see
+[Indexes](indexes.md#request-inspector)).
 
 ## Sidebar chrome
 
