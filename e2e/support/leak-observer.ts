@@ -50,10 +50,12 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
     while (current && parts.length < 4) {
       if (current instanceof Element) {
         let part = current.tagName.toLowerCase()
-        if (current.id) part += `#${current.id}`
+        if (current.id && !current.id.includes(prefix)) {
+          part += `#${current.id}`
+        }
         const testId = current.getAttribute("data-testid") ??
           current.getAttribute("data-slot")
-        if (testId) part += `[${testId}]`
+        if (testId && !testId.includes(prefix)) part += `[${testId}]`
         parts.unshift(part)
       }
       current = current.parentNode

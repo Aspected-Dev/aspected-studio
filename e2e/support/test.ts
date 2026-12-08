@@ -96,7 +96,7 @@ export const test = base.extend<E2eFixtures>({
 
     await context.route("**/*", async (route) => {
       const url = new URL(route.request().url())
-      if (allowed.has(url.origin)) {
+      if (allowed.has(url.origin) && !url.pathname.startsWith("/api")) {
         await route.fallback()
         return
       }
@@ -224,8 +224,9 @@ function watchPageEvents(page: Page, record: (where: string) => void) {
       record("page error")
     }
   })
-  page.on("dialog", (dialog) => {
+  page.on("dialog", async (dialog) => {
     if (dialog.message().includes(CANARY_PREFIX)) record("dialog message")
+    await dialog.dismiss()
   })
 }
 
