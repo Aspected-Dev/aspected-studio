@@ -11,7 +11,8 @@
  *   is aborted and fails the test, so nothing can reach a real server.
  * - A leak guard: if the canary token ever shows up in page text, an attribute,
  *   a non-password input, the clipboard, the console, a dialog, a page error,
- *   or a test attachment, the test fails. Findings name the place, never the
+ *   or a test attachment, the test fails. It watches every page in the test's
+ *   browser context, popups included. Findings name the place, never the
  *   value.
  *
  * @module
@@ -177,11 +178,13 @@ export const test = base.extend<E2eFixtures>({
       prefix: CANARY_PREFIX,
       binding: LEAK_BINDING,
     })
-    watchPageEvents(page, record)
+    // Every page in the context, including popups and tabs opened later.
+    for (const open of context.pages()) watchPageEvents(open, record)
+    context.on("page", (opened) => watchPageEvents(opened, record))
 
     const guard: LeakGuard = {
       findings: async () => {
-        await collectFromPage(page, record)
+        await collectFromPages(context, record)
         const fromAttachments = attachmentLeaks(
           testInfo.attachments,
           CANARY_PREFIX,
@@ -199,7 +202,7 @@ export const test = base.extend<E2eFixtures>({
 
     await use(guard)
 
-    await collectFromPage(page, record)
+    await collectFromPages(context, record)
     for (const where of attachmentLeaks(testInfo.attachments, CANARY_PREFIX)) {
       record(where)
     }
@@ -228,6 +231,13 @@ function watchPageEvents(page: Page, record: (where: string) => void) {
     if (dialog.message().includes(CANARY_PREFIX)) record("dialog message")
     await dialog.dismiss()
   })
+}
+
+async function collectFromPages(
+  context: BrowserContext,
+  record: (where: string) => void,
+) {
+  for (const open of context.pages()) await collectFromPage(open, record)
 }
 
 async function collectFromPage(page: Page, record: (where: string) => void) {

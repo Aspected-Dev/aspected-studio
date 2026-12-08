@@ -44,6 +44,29 @@ test.describe("leak guard", () => {
     expect(await leakGuard.findings()).toEqual([])
   })
 
+  test("watches popups opened during the test", async ({ page, connect, token, leakGuard }) => {
+    await connect()
+    const opened = page.waitForEvent("popup")
+    await page.evaluate(() => {
+      window.open("about:blank")
+    })
+    const popup = await opened
+
+    await popup.evaluate((value) => {
+      console.log(`debug ${value}`)
+      alert(value)
+    }, token)
+
+    const report = (await leakGuard.findings()).join("\n")
+    expect(report).toContain("console.log")
+    expect(report).toContain("dialog message")
+    expect(report.includes(token)).toBe(false)
+
+    await popup.close()
+    await leakGuard.clear()
+    expect(await leakGuard.findings()).toEqual([])
+  })
+
   test("ignores the token inside a password field", async ({ page, connect, token, leakGuard }) => {
     await connect()
     await page.evaluate((value) => {

@@ -76,9 +76,10 @@ Four layers, each enforced by code rather than review:
 
 1. **Runtime guard** (`e2e/support/test.ts`, automatic in every test). Fails the
    test if the canary shows up in page text, an attribute, a non-password input,
-   the clipboard, the console, a dialog, a page error, or a test attachment. A
-   network sandbox fails the test if anything other than the app and the fake
-   API is requested. Findings name the place, never the value.
+   the clipboard, the console, a dialog, a page error, or a test attachment, on
+   any page the test opens (popups and new tabs included). A network sandbox
+   fails the test if anything other than the app and the fake API is requested.
+   Findings name the place, never the value.
 2. **Lint plugin** (`e2e/lint/leak-guard.ts`, part of `deno task lint`). Applies
    to `e2e/specs/`:
 
