@@ -135,6 +135,9 @@ mistakes, but it can be bypassed.
    - CI runs gitleaks with `--redact` over the tree. On pull requests it also
      scans every commit in the PR (`origin/<base>..HEAD`), so a secret that was
      added and removed again is still caught before it stays in public history.
+     The job log lists the file, line, commit and rule of each finding, never
+     the value. A finding in an earlier commit of the PR is fixed by rewriting
+     the branch so that no commit contains it, then force-pushing.
    - A policy test (`e2e/support/policy.test.ts`, part of `deno task test`)
      fails if:
      - a workflow that runs `deno task e2e` mentions `secrets` outside a
