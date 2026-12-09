@@ -114,13 +114,37 @@ describe("FakeAspected", () => {
     expect(fake.handle(get("/indexes/products/docs/p-001")).status).toBe(404)
   })
 
-  it("rejects invalid request bodies with 400", () => {
+  it("answers an invalid request body with 400 and records a problem", () => {
     const fake = new FakeAspected(catalogSeed)
     const response = fake.handle(
       send("POST", "/indexes/products/search", { k: 0 }),
     )
 
     expect(response.status).toBe(400)
+    expect(fake.problems).toHaveLength(1)
+    expect(fake.problems[0]).toMatch(
+      /^POST \/indexes\/products\/search: invalid request body/,
+    )
+  })
+
+  it("answers an unknown route with 404 and records a problem", () => {
+    const fake = new FakeAspected(catalogSeed)
+
+    expect(fake.handle(get("/x")).status).toBe(404)
+    expect(fake.handle(send("PATCH", "/indexes/products", {})).status).toBe(
+      404,
+    )
+    expect(fake.problems).toEqual([
+      "GET /x: no route",
+      "PATCH /indexes/products: no route",
+    ])
+  })
+
+  it("keeps not-found answers for missing indexes and documents silent", () => {
+    const fake = new FakeAspected(catalogSeed)
+
+    expect(fake.handle(get("/indexes/missing")).status).toBe(404)
+    expect(fake.handle(get("/indexes/products/docs/missing")).status).toBe(404)
     expect(fake.problems).toEqual([])
   })
 

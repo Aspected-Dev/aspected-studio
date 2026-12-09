@@ -9,24 +9,27 @@
 
 /** Arguments passed from the test process into the page. */
 export type LeakObserverArgs = {
-  /** Canary prefix to look for. */
-  prefix: string
+  /** Strings to look for: the canary prefix and the token's bare UUID. */
+  needles: string[]
   /** Name of the exposed binding that receives findings. */
   binding: string
 }
 
 /**
- * Watches the document for the canary prefix and reports where it appears.
+ * Watches the page for the canary and reports where it appears.
  *
  * Checks text nodes, attributes (except a password input's `value`),
- * non-password input and textarea values, and text written to the clipboard.
+ * non-password input and textarea values, text written to the clipboard
+ * (`writeText` and `write`), and console arguments. Console arguments are
+ * serialised in full, because Playwright's own console text only shows nested
+ * objects as `Object` or `Array(n)`.
  * Each finding is a short element path such as `div.toast > span (text)`.
  * Findings never include the matched value.
  *
  * Also defines `window.__e2eLeakScan()` for a full rescan on demand, and
  * queues findings in `window.__e2eLeakQueue` until the binding is available.
  */
-export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
+export function installLeakObserver({ needles, binding }: LeakObserverArgs) {
   type LeakWindow = Window & {
     __e2eLeakQueue?: string[]
     __e2eLeakScan?: () => string[]
@@ -34,6 +37,8 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
   }
   const w = window as unknown as LeakWindow
   w.__e2eLeakQueue = w.__e2eLeakQueue ?? []
+
+  const hit = (text: string) => needles.some((needle) => text.includes(needle))
 
   const report = (where: string) => {
     const send = w[binding]
@@ -50,12 +55,12 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
     while (current && parts.length < 4) {
       if (current instanceof Element) {
         let part = current.tagName.toLowerCase()
-        if (current.id && !current.id.includes(prefix)) {
+        if (current.id && !hit(current.id)) {
           part += `#${current.id}`
         }
         const testId = current.getAttribute("data-testid") ??
           current.getAttribute("data-slot")
-        if (testId && !testId.includes(prefix)) part += `[${testId}]`
+        if (testId && !hit(testId)) part += `[${testId}]`
         parts.unshift(part)
       }
       current = current.parentNode
@@ -69,7 +74,7 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
   const checkElement = (element: Element, found: string[]) => {
     for (const attribute of Array.from(element.attributes)) {
       if (attribute.name === "value" && isPassword(element)) continue
-      if (attribute.value.includes(prefix)) {
+      if (hit(attribute.value)) {
         found.push(`${describe(element)} [attribute ${attribute.name}]`)
       }
     }
@@ -77,7 +82,7 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
       (element instanceof HTMLInputElement && !isPassword(element)) ||
       element instanceof HTMLTextAreaElement
     ) {
-      if (element.value.includes(prefix)) {
+      if (hit(element.value)) {
         found.push(`${describe(element)} (input value)`)
       }
     }
@@ -85,7 +90,7 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
 
   const scanTree = (root: Node, found: string[]) => {
     if (root.nodeType === Node.TEXT_NODE) {
-      if ((root as Text).data.includes(prefix)) {
+      if (hit((root as Text).data)) {
         found.push(`${describe(root.parentNode)} (text)`)
       }
       return
@@ -97,7 +102,7 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
     )
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       if (node.nodeType === Node.TEXT_NODE) {
-        if ((node as Text).data.includes(prefix)) {
+        if (hit((node as Text).data)) {
           found.push(`${describe(node.parentNode)} (text)`)
         }
       } else {
@@ -141,9 +146,74 @@ export function installLeakObserver({ prefix, binding }: LeakObserverArgs) {
   if (clipboard?.writeText) {
     const writeText = clipboard.writeText.bind(clipboard)
     clipboard.writeText = (text: string) => {
-      if (text.includes(prefix)) report("clipboard.writeText")
+      if (hit(text)) report("clipboard.writeText")
       return writeText(text)
     }
+  }
+  if (clipboard?.write) {
+    const write = clipboard.write.bind(clipboard)
+    clipboard.write = async (items: ClipboardItems) => {
+      for (const item of items) {
+        for (const type of item.types) {
+          try {
+            if (hit(await (await item.getType(type)).text())) {
+              report("clipboard.write")
+            }
+          } catch {
+            // Unreadable item: nothing to check.
+          }
+        }
+      }
+      return write(items)
+    }
+  }
+
+  // Serialise console arguments in full: nested objects, arrays, Maps, Sets
+  // and Errors (message and stack), skipping cycles.
+  const deepText = (value: unknown): string => {
+    if (typeof value === "string") return value
+    if (value instanceof Error) return `${value.message}\n${value.stack ?? ""}`
+    const seen = new WeakSet<object>()
+    try {
+      return JSON.stringify(value, (_key, item: unknown) => {
+        if (item instanceof Error) {
+          return { message: item.message, stack: item.stack }
+        }
+        if (item instanceof Map) return Object.fromEntries(item)
+        if (item instanceof Set) return [...item]
+        if (typeof item === "bigint") return String(item)
+        if (typeof item === "object" && item !== null) {
+          if (seen.has(item)) return undefined
+          seen.add(item)
+        }
+        return item
+      }) ?? String(value)
+    } catch {
+      try {
+        return String(value)
+      } catch {
+        return ""
+      }
+    }
+  }
+
+  const consoleMethods = [
+    "log",
+    "info",
+    "warn",
+    "error",
+    "debug",
+    "trace",
+    "dir",
+    "table",
+  ] as const
+  for (const method of consoleMethods) {
+    const original = console[method] as (...args: unknown[]) => void
+    if (typeof original !== "function") continue
+    console[method] = function (this: Console, ...args: unknown[]) {
+      if (args.some((arg) => hit(deepText(arg)))) report(`console.${method}`)
+      return original.apply(this, args)
+    } as typeof console.log
   }
 
   w.__e2eLeakScan = () => {

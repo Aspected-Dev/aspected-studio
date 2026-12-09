@@ -9,9 +9,10 @@
  *   that requires that token.
  * - A network sandbox: any request that is not for the app itself or the fake
  *   is aborted and fails the test, so nothing can reach a real server.
- * - A leak guard: if the canary token ever shows up in page text, an attribute,
- *   a non-password input, the clipboard, the console, a dialog, a page error,
- *   or a test attachment, the test fails. It watches every page in the test's
+ * - A leak guard: if the canary token (its prefix, or its bare UUID) ever shows
+ *   up in page text, an attribute, a non-password input, the clipboard, the
+ *   console (arguments checked in full), a dialog, a page error, a page URL, or
+ *   a test attachment, the test fails. It watches every page in the test's
  *   browser context, popups included. Findings name the place, never the
  *   value.
  *
@@ -30,7 +31,7 @@ import {
 } from "../../src/lib/aspected/connection.ts"
 import { catalogSeed } from "../fixtures/catalog.ts"
 import { attachmentLeaks } from "./attachments.ts"
-import { CANARY_PREFIX, newCanary } from "./canary.ts"
+import { canaryNeedles, newCanary } from "./canary.ts"
 import {
   FAKE_ASPECTED_ORIGIN,
   FakeAspected,
@@ -164,7 +165,8 @@ export const test = base.extend<E2eFixtures>({
     })
   },
 
-  leakGuard: [async ({ context, page }, use, testInfo) => {
+  leakGuard: [async ({ context, page, token }, use, testInfo) => {
+    const needles = canaryNeedles(token)
     const findings: string[] = []
     const record = (where: string) => {
       if (!findings.includes(where)) findings.push(where)
@@ -175,20 +177,17 @@ export const test = base.extend<E2eFixtures>({
       (_source, where: string) => record(where),
     )
     await context.addInitScript(installLeakObserver, {
-      prefix: CANARY_PREFIX,
+      needles,
       binding: LEAK_BINDING,
     })
     // Every page in the context, including popups and tabs opened later.
-    for (const open of context.pages()) watchPageEvents(open, record)
-    context.on("page", (opened) => watchPageEvents(opened, record))
+    for (const open of context.pages()) watchPageEvents(open, needles, record)
+    context.on("page", (opened) => watchPageEvents(opened, needles, record))
 
     const guard: LeakGuard = {
       findings: async () => {
         await collectFromPages(context, record)
-        const fromAttachments = attachmentLeaks(
-          testInfo.attachments,
-          CANARY_PREFIX,
-        )
+        const fromAttachments = attachmentLeaks(testInfo.attachments, needles)
         return [...findings, ...fromAttachments]
       },
       clear: async () => {
@@ -203,7 +202,7 @@ export const test = base.extend<E2eFixtures>({
     await use(guard)
 
     await collectFromPages(context, record)
-    for (const where of attachmentLeaks(testInfo.attachments, CANARY_PREFIX)) {
+    for (const where of attachmentLeaks(testInfo.attachments, needles)) {
       record(where)
     }
 
@@ -216,20 +215,28 @@ export const test = base.extend<E2eFixtures>({
   }, { auto: true }],
 })
 
-function watchPageEvents(page: Page, record: (where: string) => void) {
+function watchPageEvents(
+  page: Page,
+  needles: readonly string[],
+  record: (where: string) => void,
+) {
+  const hit = (text: string) => needles.some((needle) => text.includes(needle))
+  // Playwright's console text is a shallow preview; the in-page observer
+  // checks nested arguments in full. This catches what reaches Playwright.
   page.on("console", (message) => {
-    if (message.text().includes(CANARY_PREFIX)) {
-      record(`console.${message.type()}`)
-    }
+    if (hit(message.text())) record(`console.${message.type()}`)
   })
   page.on("pageerror", (error) => {
-    if (`${error.message}\n${error.stack ?? ""}`.includes(CANARY_PREFIX)) {
-      record("page error")
-    }
+    if (hit(`${error.message}\n${error.stack ?? ""}`)) record("page error")
   })
   page.on("dialog", async (dialog) => {
-    if (dialog.message().includes(CANARY_PREFIX)) record("dialog message")
+    if (hit(dialog.message())) record("dialog message")
     await dialog.dismiss()
+  })
+  page.on("framenavigated", (frame) => {
+    if (hit(frame.url())) {
+      record(frame === page.mainFrame() ? "page URL" : "frame URL")
+    }
   })
 }
 

@@ -26,3 +26,19 @@ export function newCanary(label = "token"): string {
 export function isCanary(value: string): boolean {
   return value.startsWith(CANARY_PREFIX)
 }
+
+/** Length of the UUID that ends every canary. */
+const UUID_LENGTH = 36
+
+/**
+ * What the leak guard searches for: the canary prefix, and the token's bare
+ * UUID, so a leak with the prefix stripped (or reformatted) is still caught.
+ *
+ * @param token This test's canary token.
+ * @returns Strings that must never show up in the UI or test output.
+ */
+export function canaryNeedles(token: string): string[] {
+  return isCanary(token)
+    ? [CANARY_PREFIX, token.slice(-UUID_LENGTH)]
+    : [CANARY_PREFIX]
+}

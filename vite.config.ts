@@ -47,6 +47,10 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
+      // Vite forwards browser console errors to its own log when it detects
+      // an AI agent. In e2e runs that log becomes the CI job log, which no
+      // leak scan covers, so playwright.config.ts sets STUDIO_E2E=1 to stop it.
+      ...(process.env.STUDIO_E2E === "1" ? { forwardConsole: false } : {}),
       proxy: {
         "/api": {
           target: aspectedUrl,

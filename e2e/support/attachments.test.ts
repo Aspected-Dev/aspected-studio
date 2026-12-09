@@ -22,9 +22,16 @@ describe("attachmentLeaks", () => {
         { name: "clean", contentType: "text/plain", body: new Uint8Array() },
         { name: "log", contentType: "text/plain", path: textFile },
         { name: "shot", contentType: "image/png", path: imageFile },
-      ], "e2e-canary-")
+      ], ["e2e-canary-"])
 
       expect(leaks).toEqual(['attachment "body"', 'attachment "log"'])
+
+      const uuid = "0f1e2d3c-4b5a-4968-8776-655443322110"
+      expect(attachmentLeaks([{
+        name: "stripped",
+        contentType: "text/plain",
+        body: new TextEncoder().encode(`id ${uuid}`),
+      }], ["e2e-canary-", uuid])).toEqual(['attachment "stripped"'])
     } finally {
       await rm(dir, { recursive: true, force: true })
     }

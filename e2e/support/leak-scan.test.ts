@@ -147,3 +147,92 @@ describe("scanPaths", () => {
     }])
   })
 })
+
+const base64 = (bytes: Uint8Array) => {
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
+describe("embedded report data", () => {
+  it("scans the base64 zip Playwright embeds in the HTML report", () => {
+    // Same shape as Playwright's HTML reporter: a deflated zip of test JSON,
+    // base64-encoded in a <template> at the end of index.html.
+    const data = zipSync({
+      "a1b2c3.json": strToU8(JSON.stringify({
+        results: [{ errors: [{ message: `request failed for ${SECRET}` }] }],
+      })),
+    })
+    const html = "<!DOCTYPE html><html><body><div id=root></div>" +
+      '<template id="playwrightReportBase64">data:application/zip;base64,' +
+      `${base64(data)}</template></body></html>`
+    expect(html.includes(SECRET)).toBe(false)
+
+    const findings = scanBytes(strToU8(html), "playwright-report/index.html", {
+      secrets: [{ label: "env:ASPECTED_TOKEN", value: SECRET }],
+    })
+
+    expect(findings).toEqual([{
+      label: "env:ASPECTED_TOKEN",
+      location: "playwright-report/index.html!embedded-zip!a1b2c3.json",
+    }])
+    expect(JSON.stringify(findings)).not.toContain(SECRET)
+  })
+
+  it("reports an embedded blob it cannot open", () => {
+    const html = "<template>data:application/zip;base64,UEsDBAo=</template>"
+
+    expect(scanBytes(strToU8(html), "index.html")).toEqual([{
+      label: "unreadable-archive",
+      location: "index.html!embedded-zip",
+    }])
+  })
+})
+
+describe("collectEnvSecrets heuristics", () => {
+  it("covers *_KEY, *_AUTH, *_PAT, DATABASE_URL and *_DSN", () => {
+    const labels = collectEnvSecrets({
+      ASPECTED_KEY: SECRET,
+      PROXY_AUTH: SECRET,
+      GH_PAT: SECRET,
+      DATABASE_URL: `postgres://app:${SECRET}@db/app`,
+      SENTRY_DSN: `https://${SECRET}@o1.ingest.example/1`,
+    }).map((secret) => secret.label)
+
+    expect(labels.sort()).toEqual([
+      "env:ASPECTED_KEY",
+      "env:DATABASE_URL",
+      "env:GH_PAT",
+      "env:PROXY_AUTH",
+      "env:SENTRY_DSN",
+    ])
+  })
+
+  it("does not treat common non-secret variables as secrets", () => {
+    expect(collectEnvSecrets({
+      SSH_AUTH_SOCK: "/run/user/1000/keyring/ssh",
+      XAUTHORITY: "/run/user/1000/xauth_abc",
+      PATH: "/usr/local/bin:/usr/bin:/bin",
+      KEYBOARD_LAYOUT_NAME: "us-international",
+    })).toEqual([])
+  })
+
+  it("trims values and also searches each line of a multi-line value", () => {
+    const secrets = collectEnvSecrets({
+      MULTI_SECRET:
+        "\n  line-one-of-secret-aaaa\nshort\n  line-two-of-secret-bbbb  \n",
+      PADDED_TOKEN: `  ${SECRET}  `,
+    })
+
+    expect(scanText("x line-two-of-secret-bbbb y", "f", { secrets }))
+      .toEqual([{ label: "env:MULTI_SECRET", location: "f" }])
+    expect(
+      scanText("line-one-of-secret-aaaa line-two-of-secret-bbbb", "f", {
+        secrets,
+      }),
+    ).toEqual([{ label: "env:MULTI_SECRET", location: "f" }])
+    expect(scanText(`"${SECRET}"`, "f", { secrets }))
+      .toEqual([{ label: "env:PADDED_TOKEN", location: "f" }])
+    expect(scanText("short", "f", { secrets })).toEqual([])
+  })
+})

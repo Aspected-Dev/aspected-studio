@@ -13,7 +13,9 @@ and this project follows
 - Browser e2e tests with Playwright against an in-memory fake Aspected API, with
   a leak guard that keeps tokens and licenses out of tests and CI artifacts. See
   `docs/testing.md`.
-- gitleaks secret scan in CI.
+- gitleaks secret scan in CI, over the tree and over the commits of each pull
+  request.
+- GitHub Actions are pinned to commit SHAs and kept current by Dependabot.
 
 ### Changed
 

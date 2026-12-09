@@ -67,6 +67,55 @@ test.describe("leak guard", () => {
     expect(await leakGuard.findings()).toEqual([])
   })
 
+  test("checks console arguments deeply", async ({ page, connect, token, leakGuard }) => {
+    await connect()
+    await expect(page.getByRole("heading", { name: "Indexes" })).toBeVisible()
+
+    await page.evaluate((value) => {
+      // Nested values reach Playwright only as "Object" or "Array(1)".
+      console.log([{ headers: { Authorization: "Bearer " + value } }])
+      console.error("failed", {
+        request: { headers: { authorization: value } },
+      })
+    }, token)
+
+    const report = (await leakGuard.findings()).join("\n")
+    expect(report).toContain("console.log")
+    expect(report).toContain("console.error")
+    expect(report.includes(token)).toBe(false)
+
+    await leakGuard.clear()
+  })
+
+  test("reports the page URL, clipboard.write, and a stripped canary", async ({ page, connect, token, leakGuard }) => {
+    await connect()
+    await expect(page.getByRole("heading", { name: "Indexes" })).toBeVisible()
+    const uuid = token.split("-").slice(-5).join("-")
+
+    await page.goto(`/?ref=${token}`)
+    await page.evaluate(async ({ value, uuid }) => {
+      const item = new ClipboardItem({
+        "text/plain": new Blob([value], { type: "text/plain" }),
+      })
+      await navigator.clipboard.write([item])
+      const text = document.createElement("p")
+      text.dataset.testid = "planted-uuid"
+      text.textContent = `id ${uuid}`
+      document.body.append(text)
+    }, { value: token, uuid })
+
+    const report = (await leakGuard.findings()).join("\n")
+    expect(report).toContain("page URL")
+    expect(report).toContain("clipboard.write")
+    expect(report).toContain("[planted-uuid] (text)")
+    expect(report.includes(token)).toBe(false)
+    expect(report.includes(uuid)).toBe(false)
+
+    await page.goto("/")
+    await leakGuard.clear()
+    expect(await leakGuard.findings()).toEqual([])
+  })
+
   test("ignores the token inside a password field", async ({ page, connect, token, leakGuard }) => {
     await connect()
     await page.evaluate((value) => {

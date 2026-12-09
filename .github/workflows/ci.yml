@@ -18,19 +18,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # Full history, so the gitleaks history scan can read every PR commit.
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Deno
-        uses: denoland/setup-deno@v2
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
-          deno-version: v2.x
+          deno-version: v2.9.x
 
       - name: Install dependencies
         run: deno install --frozen
 
       # The repository is public: fail on any committed secret. --redact keeps
-      # the matched value out of the public job log.
+      # the matched value out of the public job log. On pull requests, also scan
+      # every commit in the PR: a secret added and removed again within the PR
+      # stays in its public history.
       - name: Scan for committed secrets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
           archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
@@ -41,12 +50,22 @@ jobs:
           tar -xzf "${archive}" gitleaks
           "${RUNNER_TEMP}/gitleaks" dir "${GITHUB_WORKSPACE}" \
             --config "${GITHUB_WORKSPACE}/.gitleaks.toml" --redact --no-banner
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            "${RUNNER_TEMP}/gitleaks" git "${GITHUB_WORKSPACE}" \
+              --log-opts="origin/${BASE_REF}..HEAD" \
+              --config "${GITHUB_WORKSPACE}/.gitleaks.toml" --redact --no-banner
+          fi
 
       - name: Format check
         run: deno task fmt --check
 
       - name: Lint
         run: deno task lint
+
+      # The lint plugin API is experimental: prove the leak-guard rules still
+      # fire on this Deno version.
+      - name: Lint rule tests
+        run: deno task test:lint-rules
 
       - name: Typecheck
         run: deno task check

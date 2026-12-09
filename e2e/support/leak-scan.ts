@@ -38,9 +38,29 @@ export type SecretValue = {
   value: string
 }
 
-/** Environment variable names that are treated as holding secrets. */
-export const SECRET_ENV_NAME =
-  /TOKEN|LICEN[CS]E|SECRET|PASSWORD|PASSWD|API_?KEY|CREDENTIAL|PRIVATE_KEY/i
+/**
+ * Environment variable names that are treated as holding secrets. The suffix
+ * patterns are anchored so names like `SSH_AUTH_SOCK` or `KEYBOARD_LAYOUT` do
+ * not count.
+ */
+export const SECRET_ENV_NAME = new RegExp(
+  [
+    "TOKEN",
+    "LICEN[CS]E",
+    "SECRET",
+    "PASSWORD",
+    "PASSWD",
+    "API_?KEY",
+    "CREDENTIAL",
+    "PRIVATE_KEY",
+    "_KEY$",
+    "(^|_)AUTH$",
+    "_PAT$",
+    "^DATABASE_URL$",
+    "_DSN$",
+  ].join("|"),
+  "i",
+)
 
 /** Shorter values are ignored: they match too much to be useful. */
 export const MIN_SECRET_LENGTH = 8
@@ -48,21 +68,36 @@ export const MIN_SECRET_LENGTH = 8
 /** Files larger than this are not scanned and are reported instead. */
 export const MAX_SCAN_BYTES = 256 * 1024 * 1024
 
+/** Matches `data:application/zip;base64,...` runs, such as the HTML report's. */
+const EMBEDDED_ZIP = /data:application\/zip;base64,([A-Za-z0-9+/=\s]+)/g
+
 /**
  * Collects secret values from environment variables with secret-looking
  * names.
  *
+ * Values are trimmed. A multi-line value (a PEM key, a JSON credential) also
+ * yields one entry per line, so a leak of part of it is still found. Values
+ * and lines shorter than {@link MIN_SECRET_LENGTH} are skipped.
+ *
  * @param env Variables to inspect, e.g. `process.env`.
- * @returns One entry per variable, labelled `env:<NAME>`.
+ * @returns Entries labelled `env:<NAME>`; one variable can yield several.
  */
 export function collectEnvSecrets(
   env: Record<string, string | undefined>,
 ): SecretValue[] {
   const secrets: SecretValue[] = []
-  for (const [name, value] of Object.entries(env)) {
-    if (!value || value.length < MIN_SECRET_LENGTH) continue
-    if (!SECRET_ENV_NAME.test(name)) continue
-    secrets.push({ label: `env:${name}`, value })
+  for (const [name, raw] of Object.entries(env)) {
+    if (!raw || !SECRET_ENV_NAME.test(name)) continue
+    const value = raw.trim()
+    const parts = new Set([value])
+    if (value.includes("\n")) {
+      for (const line of value.split(/\r?\n/)) parts.add(line.trim())
+    }
+    for (const part of parts) {
+      if (part.length >= MIN_SECRET_LENGTH) {
+        secrets.push({ label: `env:${name}`, value: part })
+      }
+    }
   }
   return secrets
 }
@@ -121,8 +156,11 @@ export function scanText(
 ): LeakFinding[] {
   const findings: LeakFinding[] = []
 
+  const matched = new Set<string>()
   for (const secret of options.secrets ?? []) {
+    if (matched.has(secret.label)) continue
     if (secretVariants(secret.value).some((v) => text.includes(v))) {
+      matched.add(secret.label)
       findings.push({ label: secret.label, location })
     }
   }
@@ -141,7 +179,9 @@ export function scanText(
 
 /**
  * Scans raw bytes. Zip archives such as Playwright traces are opened and every
- * entry is scanned, including nested archives.
+ * entry is scanned, including nested archives. Text that embeds a zip as a
+ * base64 data URL is scanned too, which is how Playwright stores the test
+ * data (errors, stdout, step titles) inside `playwright-report/index.html`.
  *
  * @param bytes File contents.
  * @param location Label for any finding.
@@ -164,7 +204,19 @@ export function scanBytes(
     )
   }
   const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes)
-  return scanText(text, location, options)
+  const findings = scanText(text, location, options)
+  for (const [, payload] of text.matchAll(EMBEDDED_ZIP)) {
+    const embedded = `${location}!embedded-zip`
+    let decoded: Uint8Array
+    try {
+      decoded = fromBase64(payload.replace(/\s+/g, ""))
+    } catch {
+      findings.push({ label: "unreadable-archive", location: embedded })
+      continue
+    }
+    findings.push(...scanBytes(decoded, embedded, options))
+  }
+  return findings
 }
 
 /**
@@ -224,6 +276,13 @@ async function listFiles(target: string): Promise<string[]> {
 function isZip(bytes: Uint8Array): boolean {
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b &&
     bytes[2] === 0x03 && bytes[3] === 0x04
+}
+
+function fromBase64(encoded: string): Uint8Array {
+  const binary = atob(encoded)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return bytes
 }
 
 function toBase64(bytes: Uint8Array): string {

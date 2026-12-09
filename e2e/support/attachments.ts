@@ -16,16 +16,17 @@ export type AttachmentLike = {
 }
 
 /**
- * Lists attachments whose text contains `needle`. Binary attachments stored
- * as files, such as screenshots, are skipped: their text cannot be read.
+ * Lists attachments whose text contains any of `needles`. Binary attachments
+ * stored as files, such as screenshots, are skipped: their text cannot be
+ * read.
  *
  * @param attachments Attachments of the current test.
- * @param needle Text to look for, e.g. the canary prefix.
+ * @param needles Strings to look for, e.g. from `canaryNeedles()`.
  * @returns One `attachment "<name>"` entry per match. Never the text itself.
  */
 export function attachmentLeaks(
   attachments: readonly AttachmentLike[],
-  needle: string,
+  needles: readonly string[],
 ): string[] {
   const leaks: string[] = []
   for (const attachment of attachments) {
@@ -35,7 +36,9 @@ export function attachmentLeaks(
     } else if (attachment.path && isTextual(attachment.contentType)) {
       text = readFileSync(attachment.path, "utf8")
     }
-    if (text?.includes(needle)) leaks.push(`attachment "${attachment.name}"`)
+    if (text !== undefined && needles.some((needle) => text.includes(needle))) {
+      leaks.push(`attachment "${attachment.name}"`)
+    }
   }
   return leaks
 }

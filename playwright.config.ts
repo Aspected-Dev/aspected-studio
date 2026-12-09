@@ -13,7 +13,10 @@ import { e2eWorkers, RENDERER_HEAP_MB } from "./e2e/support/resources.ts"
  * Run it through `deno task e2e` (`e2e/run.ts`), which also puts a hard memory
  * cap on the whole run.
  */
-const port = 5174
+// Vite takes 5173 and moves up (5174, 5175, ...) when it is busy, so another
+// dev server often sits on those ports. Use one it never picks by itself, and
+// never reuse a running server: the suite must test this checkout.
+const port = 5317
 const baseURL = `http://localhost:${port}`
 const ci = Boolean(process.env.CI)
 
@@ -28,6 +31,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
+  // A leak seen on the first attempt but not on the retry must still fail CI.
+  failOnFlakyTests: ci,
   workers,
   // The leak reporter must stay last so it scans the finished HTML report.
   reporter: [
@@ -53,7 +58,9 @@ export default defineConfig({
   webServer: {
     command: `deno task dev --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: !ci,
+    reuseExistingServer: false,
+    // Stops Vite from copying browser console output into the job log.
+    env: { STUDIO_E2E: "1" },
     timeout: 120_000,
   },
 })

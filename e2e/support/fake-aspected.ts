@@ -6,8 +6,10 @@
  * the browser through route interception on {@link FAKE_ASPECTED_ORIGIN}.
  *
  * Every request body and every response is checked against the app's own Zod
- * schemas, so the fake cannot drift from what Studio expects. A mismatch is
- * recorded in {@link FakeAspected.problems} and fails the test.
+ * schemas, so the fake cannot drift from what Studio expects. A mismatch, an
+ * unknown route, or an invalid request body is recorded in
+ * {@link FakeAspected.problems} and fails the test. Missing indexes and
+ * documents are ordinary 404s, as on the real server.
  *
  * @module
  */
@@ -98,6 +100,7 @@ const DEFAULT_HNSW: IndexDetail["hnsw"] = {
   maxStoreSize: 1_000_000,
 }
 
+/** An expected HTTP error, such as a missing index. Not a test failure. */
 class FakeHttpError extends Error {
   readonly status: number
 
@@ -105,6 +108,28 @@ class FakeHttpError extends Error {
     super(message)
     this.status = status
   }
+}
+
+/**
+ * A request the real server would not understand either: an unknown route or
+ * an invalid body. Answered with an HTTP error and recorded as a problem, so
+ * the test fails even when the spec does not check the UI.
+ */
+class FakeContractError extends FakeHttpError {
+  readonly problem: string
+
+  constructor(status: number, problem: string, message: string) {
+    super(status, message)
+    this.problem = problem
+  }
+}
+
+function noRoute(method: string, url: URL): FakeContractError {
+  return new FakeContractError(
+    404,
+    "no route",
+    `No route for ${method} ${url.pathname}`,
+  )
 }
 
 /** In-memory Aspected server. One instance per test. */
@@ -161,6 +186,9 @@ export class FakeAspected {
     try {
       return this.route(method, url, request.body ?? null)
     } catch (caught) {
+      if (caught instanceof FakeContractError) {
+        this.problems.push(`${method} ${url.pathname}: ${caught.problem}`)
+      }
       if (caught instanceof FakeHttpError) {
         return json(caught.status, { error: caught.message })
       }
@@ -189,7 +217,7 @@ export class FakeAspected {
     }
 
     if (root !== "indexes") {
-      throw new FakeHttpError(404, `No route for ${url.pathname}`)
+      throw noRoute(method, url)
     }
 
     if (parts.length === 1 && method === "GET") {
@@ -274,7 +302,7 @@ export class FakeAspected {
       return ok(getDocResponseSchema, { data: doc })
     }
 
-    throw new FakeHttpError(404, `No route for ${method} ${url.pathname}`)
+    throw noRoute(method, url)
   }
 
   private index(name: string): StoredIndex {
@@ -300,7 +328,14 @@ function ok<T>(schema: z.ZodType<T>, payload: unknown): FakeResponse {
 function parseBody<T>(schema: z.ZodType<T>, body: string | null): T {
   const parsed = schema.safeParse(body ? JSON.parse(body) : undefined)
   if (!parsed.success) {
-    throw new FakeHttpError(400, `Invalid request body: ${parsed.error}`)
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".") || "(body)"}: ${issue.message}`)
+      .join("; ")
+    throw new FakeContractError(
+      400,
+      `invalid request body (${issues})`,
+      `Invalid request body: ${issues}`,
+    )
   }
   return parsed.data
 }
