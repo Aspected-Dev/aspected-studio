@@ -8,6 +8,21 @@ and this project follows
 
 ## [Unreleased]
 
+### Added
+
+- Browser e2e tests with Playwright against an in-memory fake Aspected API, with
+  a leak guard that keeps tokens and licenses out of tests and CI artifacts. See
+  `docs/testing.md`.
+- gitleaks secret scan in CI, over the tree and over the commits of each pull
+  request.
+- GitHub Actions are pinned to commit SHAs and kept current by Dependabot.
+
+### Changed
+
+- The Request Inspector's curl shows `Bearer $ASPECTED_TOKEN` instead of the
+  real API token, so the token never appears on screen or in the clipboard.
+  Export `ASPECTED_TOKEN` before running a copied command.
+
 ## [0.1.0] - 2026-10-15
 
 ### Added

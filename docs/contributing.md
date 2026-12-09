@@ -16,9 +16,13 @@ How we build Studio, and where documentation belongs.
 | Recharts (shadcn chart)      | Playground bars and scorecard sweep                             |
 | Motion                       | Re-rank animations                                              |
 | Vitest + Testing Library     | Unit and component tests                                        |
+| Playwright                   | Browser e2e against a fake Aspected API ([Testing](testing.md)) |
 
 Hard no for MVP: npm/yarn/pnpm as the package manager, ESLint, Prettier,
-`package-lock.json`, Storybook, Playwright.
+`package-lock.json`, Storybook.
+
+E2E tests run against a mocked API only and never use a real token or license.
+The leak guard enforces that; see [Testing](testing.md).
 
 Deno `npm:` specifiers are fine. Add shadcn components with:
 
@@ -40,6 +44,8 @@ Import from `@/components/ui/...`.
   helpers
 - Co-locate tests as `*.test.ts` / `*.test.tsx`
 - Prefer testing pure logic and mappers; keep component tests light
+- Browser flows go in `e2e/specs/*.e2e.ts`, importing `test` from
+  `e2e/support/test.ts` ([Testing](testing.md))
 - Destructive UI: confirm with `AlertDialog` and `variant="destructive"`, then
   toast success (match documents / golden set delete)
 - Voice in UI copy, docs, commits, and comments: direct; no em dashes, en
@@ -90,7 +96,9 @@ deno task fmt
 deno task lint
 deno task check
 deno task test
-deno task ci   # fmt check + lint + check + test + build
+deno task test:lint-rules   # e2e lint plugin tests
+deno task e2e               # browser e2e (run deno task e2e:install once)
+deno task ci   # fmt check + lint + check + test + lint rules + build
 ```
 
 Git hooks: `git config core.hooksPath .githooks` (pre-commit runs fmt into the

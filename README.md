@@ -106,10 +106,18 @@ against the cheat sheet stays a human read.
 | Preview             | `deno task preview`          | Serve production build              |
 | Test                | `deno task test`             | Vitest once                         |
 | Test watch          | `deno task test:watch`       | Vitest watch mode                   |
+| Test lint rules     | `deno task test:lint-rules`  | e2e `leak-guard` lint plugin tests  |
+| E2E install         | `deno task e2e:install`      | Download Chromium for Playwright    |
+| E2E                 | `deno task e2e`              | Browser e2e against a fake API      |
+| E2E scan            | `deno task e2e:scan`         | Scan e2e output for secrets         |
 | Lint                | `deno task lint`             | `deno lint`                         |
 | Format              | `deno task fmt`              | `deno fmt`                          |
-| Typecheck           | `deno task check`            | `src/main.tsx` + `utility/`         |
+| Typecheck           | `deno task check`            | `src/`, `utility/`, `e2e/`          |
 | CI locally          | `deno task ci`               | fmt check, lint, check, test, build |
+
+E2E tests never use a real server, token, or license, and they run with bounded
+memory (`E2E_WORKERS`, `E2E_MEMORY_MAX`). See
+[docs/testing.md](docs/testing.md).
 
 `deno task preview` and production builds do not include the Vite proxy. Point
 Studio at a server with CORS enabled when Studio is not same-origin. Bundled
