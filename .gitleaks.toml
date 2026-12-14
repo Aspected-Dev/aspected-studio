@@ -1,0 +1,22 @@
+# Secret scanning for this public repository. Runs in CI (see ci.yml) with
+# --redact so findings never print the matched value.
+title = "aspected-studio"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known-safe placeholders and generated files"
+regexes = [
+  # e2e canary tokens: random fakes created per test.
+  '''e2e-canary-[a-z]+-[0-9a-f-]{36}''',
+  # Shell variable used in place of the token in generated curl.
+  '''\$ASPECTED_TOKEN''',
+]
+paths = [
+  '''(^|/)\.git/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''(^|/)release/''',
+  '''(^|/)deno\.lock$''',
+]

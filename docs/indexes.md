@@ -64,6 +64,16 @@ Each mutating or search call shows a Request card: method, path, and JSON body.
 **Code** opens a side sheet with copyable curl so the page stays focused on the
 payload.
 
+The curl never contains your API token. It sends
+`-H "Authorization: Bearer $ASPECTED_TOKEN"`, so the token stays off the screen
+and out of the clipboard. Export the variable once before pasting:
+
+```bash
+export ASPECTED_TOKEN=your-static-api-token
+```
+
+The seed and verify tasks read the same variable.
+
 For concurrent scorecard searches, see
 [Architecture: Request Inspector](architecture.md#request-inspector-and-concurrent-runs).
 

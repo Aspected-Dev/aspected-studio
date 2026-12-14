@@ -39,6 +39,7 @@ Index of tutorials: [tutorials/README.md](tutorials/README.md).
 | [Playground](playground.md)     | Ranking, Live/Preview/Stale, Compare A/B                 |
 | [Scorecard](scorecard.md)       | Golden sets, metrics, Scorecard page and Playground tab  |
 | [Auto-tune](auto-tune.md)       | Budgeted Live weight / on-off / depth search             |
+| [Testing](testing.md)           | Vitest, Playwright e2e, secret leak guard, memory limits |
 | [Contributing](contributing.md) | Stack, code guidelines, when to update which docs        |
 | [Changelog](../CHANGELOG.md)    | Release history and Unreleased notes for GitHub Releases |
 

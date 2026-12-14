@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RELEVANT_PREFIXES = (
     "src/",
+    "e2e/",
+    "playwright.config.ts",
     "package.json",
     "deno.json",
     "deno.lock",

@@ -15,6 +15,17 @@ release
 squashfs-root
 *.local
 
+# Secrets: never commit environment files
+.env
+.env.*
+!.env.example
+
+# Test output (e2e artifacts can hold traces and screenshots)
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

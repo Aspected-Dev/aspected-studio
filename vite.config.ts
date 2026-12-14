@@ -47,6 +47,10 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
+      // Vite forwards browser console errors to its own log when it detects
+      // an AI agent. In e2e runs that log becomes the CI job log, which no
+      // leak scan covers, so playwright.config.ts sets STUDIO_E2E=1 to stop it.
+      ...(process.env.STUDIO_E2E === "1" ? { forwardConsole: false } : {}),
       proxy: {
         "/api": {
           target: aspectedUrl,
@@ -59,6 +63,13 @@ export default defineConfig(({ command }) => {
       environment: "jsdom",
       globals: false,
       setupFiles: ["./src/test/setup.ts"],
+      // Playwright specs (`e2e/specs/*.e2e.ts`) and the lint plugin tests
+      // (`deno test`) are not Vitest suites. Only e2e support logic is.
+      include: [
+        "src/**/*.test.{ts,tsx}",
+        "utility/**/*.test.ts",
+        "e2e/support/**/*.test.ts",
+      ],
       // RTL + userEvent suites routinely exceed Vitest's 5s default when the
       // full suite runs in parallel on a busy machine. Also set via deno.json
       // (`--testTimeout=15000`) so the CLI always wins.

@@ -18,6 +18,8 @@ database. Web MVP first; desktop and Docker packaging later.
 - Do not edit `dist/` or reintroduce ESLint, Prettier, or `package-lock.json`
 - Long-form Studio docs live in [`docs/`](docs/README.md). Do not dump feature
   manuals back into the README
+- E2E tests are mocked only: never use a real Aspected server, API token, or
+  license in tests. See [`docs/testing.md`](docs/testing.md)
 
 ## After code changes
 

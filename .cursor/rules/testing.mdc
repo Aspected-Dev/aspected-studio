@@ -1,11 +1,12 @@
 ---
-description: Vitest and Testing Library conventions for this repo
+description: Vitest, Testing Library, and Playwright e2e conventions for this repo
 alwaysApply: false
 ---
 
 # Testing
 
-See also [`docs/contributing.md`](docs/contributing.md).
+See also [`docs/contributing.md`](docs/contributing.md) and
+[`docs/testing.md`](docs/testing.md).
 
 - Use Vitest + Testing Library + jsdom
 - Co-locate tests as `*.test.ts` or `*.test.tsx` next to the source
@@ -18,7 +19,20 @@ See also [`docs/contributing.md`](docs/contributing.md).
 See `@src/lib/utils.test.ts` for the expected Vitest style (`describe` / `it` /
 `expect` imports from `vitest`).
 
+## Browser e2e (Playwright)
+
+- Specs live in `e2e/specs/*.e2e.ts` and run with `deno task e2e`
+- Import `test` and `expect` from `e2e/support/test.ts`, never from
+  `@playwright/test` (the `leak-guard` lint plugin enforces this)
+- Use the `token` fixture (a canary) and the fake Aspected API; never a real
+  server, token, or license
+- Extend `e2e/support/fake-aspected.ts` when a flow needs a new endpoint
+- Keep the worker count bounded (`E2E_WORKERS`, default 2); browsers are heavy
+
 ## Do not
 
-- Do not add Playwright or Storybook for MVP
-- Do not use `deno test` for React/UI tests
+- Do not add Storybook
+- Do not use `deno test` for React/UI tests (the e2e lint plugin tests are the
+  exception: `Deno.lint.runPlugin` only runs there)
+- Do not read env vars, hard-code credentials, record HAR files, or take
+  screenshots in e2e specs
