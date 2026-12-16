@@ -9,7 +9,7 @@ import {
 } from "@/lib/aspected/aspect-value.ts"
 import { aspectOptionValues, clampWeight } from "@/lib/aspected/playground.ts"
 import type { StoredAspect } from "@/lib/aspected/types.ts"
-import { DOCS_HASH, docsPageForAspectType } from "@/lib/docs.ts"
+import { docsLinkForAspectType } from "@/lib/docs.ts"
 import { cn } from "@/lib/utils.ts"
 
 /** Participation state derived from the value and weight. */
@@ -210,7 +210,7 @@ export function AspectQueryRow({
             : null}
         </div>
         <DocsHelpIcon
-          page={docsPageForAspectType(aspect.type)}
+          link={docsLinkForAspectType(aspect.type)}
           label={aspect.name}
         />
       </div>
@@ -225,8 +225,7 @@ export function AspectQueryRow({
         <DocsField
           label="Value"
           htmlFor={valueId}
-          page="resolvers"
-          hash={DOCS_HASH.combiningResolvers}
+          link="combiningResolvers"
           blurb="Leave blank to keep this aspect out of the query."
           description={aspectValueDescription(aspect)}
           error={error}

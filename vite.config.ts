@@ -12,6 +12,13 @@ const aspectedUrl = process.env.ASPECTED_URL ?? "http://localhost:8080"
 // live docs origin.
 const docsLocal = process.env.VITE_DOCS_LOCAL === "true" ? "true" : "false"
 
+// Docs links open permanent IDs on the forwarding service (rdr.aspected.com)
+// only when VITE_DOCS_REDIRECTS=true. Default false until that service is
+// live; flip this default to switch every build over. See src/lib/docs.ts.
+const docsRedirects = process.env.VITE_DOCS_REDIRECTS === "true"
+  ? "true"
+  : "false"
+
 /**
  * Production `deno task build` ships under `/studio/` for the Aspected server.
  * Dev, preview, and desktop builds stay at `/` unless STUDIO_BASE_PATH is set.
@@ -37,6 +44,7 @@ export default defineConfig(({ command }) => {
       // does not contain a runtime env lookup that would always resolve to
       // undefined outside Vite.
       "import.meta.env.VITE_DOCS_LOCAL": JSON.stringify(docsLocal),
+      "import.meta.env.VITE_DOCS_REDIRECTS": JSON.stringify(docsRedirects),
       // True when the production build uses a non-root base (same-origin
       // Studio served by the Aspected process under /studio/).
       "import.meta.env.VITE_STUDIO_BUNDLED": JSON.stringify(bundled),

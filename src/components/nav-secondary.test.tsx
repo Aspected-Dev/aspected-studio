@@ -8,7 +8,7 @@ import { SettingsDialog } from "./settings-dialog.tsx"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { Button } from "@/components/ui/button.tsx"
 import { SidebarProvider } from "@/components/ui/sidebar.tsx"
-import { DOCS_MENU, DOCS_PAGES } from "@/lib/docs.ts"
+import { DOCS_MENU, docsLinkPage } from "@/lib/docs.ts"
 
 const { connection } = vi.hoisted(() => ({
   connection: {
@@ -71,7 +71,7 @@ describe("DocsHelpMenu", () => {
     ).toBeVisible()
     for (const item of DOCS_MENU) {
       expect(
-        screen.getByRole("menuitem", { name: DOCS_PAGES[item.page].title }),
+        screen.getByRole("menuitem", { name: docsLinkPage(item.link).title }),
       ).toBeVisible()
     }
     expect(

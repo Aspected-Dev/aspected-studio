@@ -52,7 +52,6 @@ import {
   type UploadDocsRequest,
   uploadDocsRequestSchema,
 } from "@/lib/aspected/types.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 
 const columnHelper = createDataTableColumnHelper<DocEntry>()
 
@@ -237,8 +236,7 @@ export function IndexDocsPage() {
         <span className="inline-flex items-center">
           Access
           <DocsHelpIcon
-            page="accessControl"
-            hash={DOCS_HASH.accessAssigning}
+            link="accessAssigning"
             label="Access list"
           />
         </span>
@@ -279,10 +277,7 @@ export function IndexDocsPage() {
             ? (
               <p className="text-sm text-muted-foreground">
                 Train the index by upserting documents. The{" "}
-                <DocsTextLink
-                  page="tutorial"
-                  hash={DOCS_HASH.tutorialTrain}
-                >
+                <DocsTextLink link="tutorialTrain">
                   tutorial
                 </DocsTextLink>{" "}
                 walks through a sample products catalogue.
@@ -292,8 +287,7 @@ export function IndexDocsPage() {
         </div>
         <div className="flex items-center gap-2">
           <PageDocsButton
-            page="tutorial"
-            hash={DOCS_HASH.tutorialTrain}
+            link="tutorialTrain"
             label="Docs"
           />
           <Button
@@ -312,8 +306,7 @@ export function IndexDocsPage() {
       <div className="flex flex-wrap gap-3">
         <DocsField
           label="Duplicate policy"
-          page="tutorial"
-          hash={DOCS_HASH.tutorialSummary}
+          link="tutorialSummary"
           blurb="Replace (default), Ignore, or Fail when an id already exists."
         >
           <Select
@@ -332,8 +325,7 @@ export function IndexDocsPage() {
         </DocsField>
         <DocsField
           label="Missing policy"
-          page="tutorial"
-          hash={DOCS_HASH.tutorialSummary}
+          link="tutorialSummary"
           blurb="Ignore (default) or Fail when an id is missing. Delete by sending ids only."
         >
           <Select
@@ -385,8 +377,7 @@ export function IndexDocsPage() {
             <DocsField
               label="Access list"
               htmlFor="access-list"
-              page="accessControl"
-              hash={DOCS_HASH.accessAssigning}
+              link="accessAssigning"
               blurb={null}
             >
               <Input

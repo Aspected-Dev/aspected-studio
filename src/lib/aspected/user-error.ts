@@ -1,20 +1,20 @@
 import { toast } from "sonner"
 import { z } from "zod"
 import { AspectedApiError } from "./client.ts"
-import { DOCS_HASH, type DocsTarget, openDocs } from "@/lib/docs.ts"
+import { type DocsLink, openDocs } from "@/lib/docs.ts"
 
 /** Title plus next-step copy for a user-facing error toast. */
 export type UserFacingError = {
   title: string
   description: string
-  docs?: DocsTarget
+  docs?: DocsLink
 }
 
 type ServerHint = {
   match: string | RegExp
   title: string
   action: string
-  docs?: DocsTarget
+  docs?: DocsLink
 }
 
 const SERVER_HINTS: ServerHint[] = [
@@ -48,49 +48,49 @@ const SERVER_HINTS: ServerHint[] = [
     match: "Missing bearer token",
     title: "Authentication required",
     action: "Open Server in the sidebar and paste the API token.",
-    docs: { page: "security", hash: DOCS_HASH.apiToken },
+    docs: "apiToken",
   },
   {
     match: "Invalid bearer token",
     title: "Authentication failed",
     action: "Open Server in the sidebar and check the API token.",
-    docs: { page: "security", hash: DOCS_HASH.apiToken },
+    docs: "apiToken",
   },
   {
     match: "Insufficient access",
     title: "Access denied",
     action: "This token cannot perform that action. Use a token with access.",
-    docs: { page: "security", hash: DOCS_HASH.apiToken },
+    docs: "apiToken",
   },
   {
     match: "Both query and document are missing",
     title: "Search needs a query",
     action: "Fill at least one aspect, or provide a query or document in JSON.",
-    docs: { page: "resolvers", hash: DOCS_HASH.combiningResolvers },
+    docs: "combiningResolvers",
   },
   {
     match: "Both query and document are provided",
     title: "Search has conflicting input",
     action: "Use either a query or a document, not both.",
-    docs: { page: "tutorial", hash: DOCS_HASH.tutorialSearch },
+    docs: "tutorialSearch",
   },
   {
     match: "Invalid JSONPath",
     title: "Invalid JSONPath",
     action: "JSONPath must start with $., for example $.category.",
-    docs: { page: "resolvers", hash: DOCS_HASH.jsonPath },
+    docs: "jsonPath",
   },
   {
     match: "Invalid resolver settings",
     title: "Invalid aspect settings",
     action: "Check each aspect type and its settings, then try again.",
-    docs: { page: "resolvers" },
+    docs: "resolvers",
   },
   {
     match: /licen[cs]e/i,
     title: "License required",
     action: "The dictionary resolver needs a valid license.",
-    docs: { page: "resolverDict" },
+    docs: "resolverDict",
   },
   {
     match: /Inf\/NaN/i,
@@ -174,7 +174,7 @@ export function toastUserFacingError(error: UserFacingError): void {
     action: docs
       ? {
         label: "Open docs",
-        onClick: () => openDocs(docs.page, docs.hash),
+        onClick: () => openDocs(docs),
       }
       : undefined,
   })
@@ -209,7 +209,7 @@ function fromApiError(
         serverMessage || "The server rejected this request.",
         "Open Server in the sidebar and paste the API token from ASPECTED_SERVER_STATIC_API_TOKEN.",
       ),
-      docs: { page: "security", hash: DOCS_HASH.apiToken },
+      docs: "apiToken",
     }
   }
 
@@ -220,7 +220,7 @@ function fromApiError(
         serverMessage || "This token cannot perform that action.",
         "Use a token with access, or pick a different index.",
       ),
-      docs: { page: "security", hash: DOCS_HASH.apiToken },
+      docs: "apiToken",
     }
   }
 
@@ -261,7 +261,7 @@ function fromApiError(
         serverMessage || "The server did not respond.",
         "Start Aspected, then click Connect in Server.",
       ),
-      docs: { page: "gettingStarted" },
+      docs: "gettingStarted",
     }
   }
 
@@ -307,7 +307,7 @@ function networkError(): UserFacingError {
     title: "Cannot reach Aspected",
     description:
       "Check that the server is running and the Server URL is correct. For a remote origin, enable CORS on the server.",
-    docs: { page: "gettingStarted" },
+    docs: "gettingStarted",
   }
 }
 

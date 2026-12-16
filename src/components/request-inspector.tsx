@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/sheet.tsx"
 import { buildCurlCommand } from "@/lib/aspected/curl.ts"
 import type { RecordedRequest } from "@/lib/aspected/client.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 
 /** Props for {@link RequestInspector}. */
 export type RequestInspectorProps = {
@@ -85,8 +84,7 @@ export function RequestInspector({
                     </span>
                   </div>
                   <DocsHelpIcon
-                    page="tutorial"
-                    hash={DOCS_HASH.tutorialSummary}
+                    link="tutorialSummary"
                     label="REST API"
                     blurb="Open the Aspected REST tutorial summary."
                     size="icon-sm"
@@ -151,7 +149,7 @@ export function RequestInspector({
               : null}
           </div>
           <SheetFooter>
-            <DocsTextLink page="tutorial" hash={DOCS_HASH.tutorialSummary}>
+            <DocsTextLink link="tutorialSummary">
               REST API docs
             </DocsTextLink>
           </SheetFooter>

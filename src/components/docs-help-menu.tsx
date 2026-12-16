@@ -21,10 +21,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu.tsx"
 import { useConnection } from "@/hooks/use-connection.tsx"
-import { docsTargetForLocation } from "@/lib/app-nav.ts"
-import { DOCS_MENU, DOCS_PAGES, type DocsPage, openDocs } from "@/lib/docs.ts"
+import { docsLinkForLocation } from "@/lib/app-nav.ts"
+import { DOCS_MENU, type DocsLink, docsLinkPage, openDocs } from "@/lib/docs.ts"
 
-const DOCS_PAGE_ICONS: Partial<Record<DocsPage, React.ReactNode>> = {
+const DOCS_LINK_ICONS: Partial<Record<DocsLink, React.ReactNode>> = {
   gettingStarted: <RocketIcon />,
   tutorial: <GraduationCapIcon />,
   resolvers: <LayersIcon />,
@@ -55,7 +55,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function usePageDocsShortcut() {
   const { pathname } = useLocation()
   const { status } = useConnection()
-  const pageDocs = docsTargetForLocation(pathname, {
+  const pageDocs = docsLinkForLocation(pathname, {
     connected: Boolean(status),
   })
 
@@ -68,12 +68,12 @@ export function usePageDocsShortcut() {
         return
       }
       event.preventDefault()
-      openDocs(pageDocs.page, pageDocs.hash)
+      openDocs(pageDocs)
     }
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [pageDocs.hash, pageDocs.page])
+  }, [pageDocs])
 }
 
 type DocsHelpMenuProps = {
@@ -95,7 +95,7 @@ export function DocsHelpMenu({
 }: DocsHelpMenuProps) {
   const { pathname } = useLocation()
   const { status } = useConnection()
-  const pageDocs = docsTargetForLocation(pathname, {
+  const pageDocs = docsLinkForLocation(pathname, {
     connected: Boolean(status),
   })
 
@@ -110,7 +110,7 @@ export function DocsHelpMenu({
         className="w-max min-w-40 whitespace-nowrap"
       >
         <DropdownMenuItem
-          onClick={() => openDocs(pageDocs.page, pageDocs.hash)}
+          onClick={() => openDocs(pageDocs)}
         >
           <CircleHelpIcon />
           This page
@@ -118,11 +118,11 @@ export function DocsHelpMenu({
         <DropdownMenuSeparator />
         {DOCS_MENU.map((item) => (
           <DropdownMenuItem
-            key={item.page}
-            onClick={() => openDocs(item.page)}
+            key={item.link}
+            onClick={() => openDocs(item.link)}
           >
-            {DOCS_PAGE_ICONS[item.page]}
-            {DOCS_PAGES[item.page].title}
+            {DOCS_LINK_ICONS[item.link]}
+            {docsLinkPage(item.link).title}
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />

@@ -106,7 +106,6 @@ import type {
   SearchResultRow,
   StoredAspect,
 } from "@/lib/aspected/types.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 import { countLabel } from "@/lib/utils.ts"
 
 /** Reorder feel: springy enough that fast slider drags interrupt cleanly. */
@@ -518,18 +517,12 @@ export function IndexPlaygroundPage() {
           <p className="text-sm text-muted-foreground">
             Drag a weight to re-score the results on screen, then let the server
             confirm it. Read the split per aspect in the{" "}
-            <DocsTextLink
-              page="resolvers"
-              hash={DOCS_HASH.inspectingResolvers}
-            >
+            <DocsTextLink link="inspectingResolvers">
               resolver docs
             </DocsTextLink>.
           </p>
           <div className="flex shrink-0 items-center gap-2">
-            <PageDocsButton
-              page="resolvers"
-              hash={DOCS_HASH.inspectingResolvers}
-            />
+            <PageDocsButton link="inspectingResolvers" />
           </div>
         </div>
 
@@ -587,8 +580,7 @@ export function IndexPlaygroundPage() {
                 <DocsField
                   label="k"
                   htmlFor="playground-k"
-                  page="tutorial"
-                  hash={DOCS_HASH.tutorialSearch}
+                  link="tutorialSearch"
                   blurb="Number of nearest neighbours to return."
                   error={form.formState.errors.k?.message}
                   mono
@@ -617,8 +609,7 @@ export function IndexPlaygroundPage() {
                       <span className="text-sm">Auto-run</span>
                     </div>
                     <DocsHelpIcon
-                      page="resolvers"
-                      hash={DOCS_HASH.inspectingResolvers}
+                      link="inspectingResolvers"
                       label="Auto-run"
                       blurb="Runs a real search shortly after each change. Turn off when text embedding is slow."
                     />

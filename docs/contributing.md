@@ -40,6 +40,10 @@ Import from `@/components/ui/...`.
   (`src/components/aspect-value-field.tsx`); extend that component when a
   resolver needs a new control
 - Tailwind v4 utilities; no new CSS frameworks
+- Link to Aspected product docs through a `DOCS_LINKS` key
+  (`src/lib/docs-catalog.ts`), never a hand-built docs.aspected.com URL. A new
+  target gets the next unused ID; never renumber one
+  ([Architecture](architecture.md#product-docs-links-use-permanent-ids))
 - TSDoc on **exported** functions, hooks, types, and classes; skip tiny private
   helpers
 - Co-locate tests as `*.test.ts` / `*.test.tsx`

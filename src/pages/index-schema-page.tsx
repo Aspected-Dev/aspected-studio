@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge.tsx"
 import { useConnection } from "@/hooks/use-connection.tsx"
 import { toastCaughtError } from "@/lib/aspected/user-error.ts"
 import type { IndexDetail, StoredAspect } from "@/lib/aspected/types.ts"
-import { docsPageForAspectType, INDEX_FIELD_DOCS } from "@/lib/docs.ts"
+import { docsLinkForAspectType, INDEX_FIELD_DOCS } from "@/lib/docs.ts"
 
 const columnHelper = createDataTableColumnHelper<StoredAspect>()
 
@@ -28,7 +28,7 @@ const columns = columnHelper.columns([
         <span className="inline-flex items-center">
           {type}
           <DocsHelpIcon
-            page={docsPageForAspectType(type)}
+            link={docsLinkForAspectType(type)}
             label={`${type} resolver`}
           />
         </span>
@@ -101,7 +101,7 @@ export function IndexSchemaPage() {
             <Badge variant="secondary">
               {index.numDims} dimensions
               <DocsHelpIcon
-                page={INDEX_FIELD_DOCS.numDims.page}
+                link={INDEX_FIELD_DOCS.numDims.link}
                 label={INDEX_FIELD_DOCS.numDims.label}
                 blurb={INDEX_FIELD_DOCS.numDims.blurb}
               />
@@ -109,8 +109,7 @@ export function IndexSchemaPage() {
             <Badge variant="outline">
               ID size {index.idSize}
               <DocsHelpIcon
-                page={INDEX_FIELD_DOCS.idSize.page}
-                hash={INDEX_FIELD_DOCS.idSize.hash}
+                link={INDEX_FIELD_DOCS.idSize.link}
                 label={INDEX_FIELD_DOCS.idSize.label}
                 blurb={INDEX_FIELD_DOCS.idSize.blurb}
               />
@@ -118,14 +117,14 @@ export function IndexSchemaPage() {
             <Badge variant="outline">
               {index.distanceType}
               <DocsHelpIcon
-                page={INDEX_FIELD_DOCS.distanceType.page}
+                link={INDEX_FIELD_DOCS.distanceType.link}
                 label={INDEX_FIELD_DOCS.distanceType.label}
                 blurb={INDEX_FIELD_DOCS.distanceType.blurb}
               />
             </Badge>
           </div>
         </div>
-        <PageDocsButton page="resolvers" />
+        <PageDocsButton link="resolvers" />
       </div>
       <DataTable
         columns={columns}
@@ -176,7 +175,7 @@ export function IndexSchemaPage() {
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
           <h2 className="text-sm font-medium">HNSW</h2>
-          <PageDocsButton page="hnsw" label="HNSW docs" />
+          <PageDocsButton link="hnsw" label="HNSW docs" />
         </div>
         <JsonEditor
           value={JSON.stringify(index.hnsw, null, 2)}

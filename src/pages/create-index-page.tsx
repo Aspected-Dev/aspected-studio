@@ -52,8 +52,7 @@ import {
 } from "@/lib/aspected/types.ts"
 import { toastCaughtError } from "@/lib/aspected/user-error.ts"
 import {
-  DOCS_HASH,
-  docsPageForAspectType,
+  docsLinkForAspectType,
   HNSW_FIELD_DOCS,
   INDEX_FIELD_DOCS,
 } from "@/lib/docs.ts"
@@ -128,12 +127,12 @@ export function CreateIndexPage() {
           <p className="text-sm text-muted-foreground">
             An index is a list of aspects. Search can omit aspects, and those
             dimensions stay sparse. See the{" "}
-            <DocsTextLink page="resolvers">resolver docs</DocsTextLink>
+            <DocsTextLink link="resolvers">resolver docs</DocsTextLink>
             .
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <PageDocsButton page="resolvers" />
+          <PageDocsButton link="resolvers" />
           <Button
             type="button"
             variant="outline"
@@ -148,8 +147,7 @@ export function CreateIndexPage() {
         <DocsField
           label="Name"
           htmlFor="index-name"
-          page="tutorial"
-          hash={DOCS_HASH.tutorialCreate}
+          link="tutorialCreate"
           blurb="Path segment for PUT /indexes/{name}."
           error={errors.name?.message}
         >
@@ -161,8 +159,7 @@ export function CreateIndexPage() {
         <DocsField
           label="idSize"
           htmlFor="id-size"
-          page={INDEX_FIELD_DOCS.idSize.page}
-          hash={INDEX_FIELD_DOCS.idSize.hash}
+          link={INDEX_FIELD_DOCS.idSize.link}
           blurb={INDEX_FIELD_DOCS.idSize.blurb}
           error={errors.idSize?.message}
           mono
@@ -176,7 +173,7 @@ export function CreateIndexPage() {
         </DocsField>
         <DocsField
           label="Distance"
-          page={INDEX_FIELD_DOCS.distanceType.page}
+          link={INDEX_FIELD_DOCS.distanceType.link}
           blurb={INDEX_FIELD_DOCS.distanceType.blurb}
         >
           <Controller
@@ -212,10 +209,7 @@ export function CreateIndexPage() {
           <div className="grid gap-2">
             <p className="text-sm text-muted-foreground">
               Same JSON body as{" "}
-              <DocsTextLink
-                page="tutorial"
-                hash={DOCS_HASH.tutorialCreate}
-              >
+              <DocsTextLink link="tutorialCreate">
                 creating an index in the tutorial
               </DocsTextLink>
               .
@@ -274,8 +268,7 @@ export function CreateIndexPage() {
                       key={key}
                       label={key}
                       htmlFor={`hnsw-${key}`}
-                      page="hnsw"
-                      hash={help?.hash}
+                      link={help?.link ?? "hnsw"}
                       blurb={help?.blurb}
                       error={errors.hnsw?.[key]?.message}
                       mono
@@ -320,7 +313,7 @@ function AspectCard({
         <div className="flex items-center">
           <p className="text-sm font-medium">Aspect {index + 1}</p>
           <DocsHelpIcon
-            page={docsPageForAspectType(type)}
+            link={docsLinkForAspectType(type)}
             label={`${type} resolver`}
           />
         </div>
@@ -339,7 +332,7 @@ function AspectCard({
         <DocsField
           label="Name"
           htmlFor={`aspect-${index}-name`}
-          page="resolvers"
+          link="resolvers"
           blurb="Unique name for this aspect within the index."
           error={aspectErrors?.name?.message}
         >
@@ -350,7 +343,7 @@ function AspectCard({
         </DocsField>
         <DocsField
           label="Type"
-          page={docsPageForAspectType(type)}
+          link={docsLinkForAspectType(type)}
           blurb="Resolver that turns this field into a vector."
         >
           <Controller
@@ -382,8 +375,7 @@ function AspectCard({
         <DocsField
           label="JSONPath"
           htmlFor={`aspect-${index}-path`}
-          page="resolvers"
-          hash={DOCS_HASH.jsonPath}
+          link="jsonPath"
           description="Must start with $., for example $.category or $.details.description."
           error={aspectErrors?.path?.message}
         >
@@ -395,7 +387,7 @@ function AspectCard({
         <DocsField
           label="Multiplier"
           htmlFor={`aspect-${index}-multiplier`}
-          page="resolvers"
+          link="resolvers"
           blurb="Scales this aspect's vector. Defaults to 1. Requires Aspected 0.2.0 or later."
           error={aspectErrors?.multiplier?.message}
         >
@@ -429,7 +421,7 @@ function AspectSettings({
           <DocsField
             label="Values"
             htmlFor={`aspect-${index}-values`}
-            page="resolverEnum"
+            link="resolverEnum"
             blurb="Unique categorical values. Extra radials are added when the count exceeds the cap."
             error={aspectErrors?.enumValues?.message}
           >
@@ -442,7 +434,7 @@ function AspectSettings({
           <DocsField
             label="maxValuesPerRadial"
             htmlFor={`aspect-${index}-max-radial`}
-            page="resolverEnum"
+            link="resolverEnum"
             blurb="Maximum values encoded per radial group. Default 5."
             error={aspectErrors?.maxValuesPerRadial?.message}
             mono
@@ -461,8 +453,7 @@ function AspectSettings({
           <DocsField
             label="GGUF model"
             htmlFor={`aspect-${index}-model`}
-            page="resolverText"
-            hash={DOCS_HASH.downloadingModels}
+            link="downloadingModels"
             description="Filename in the server models directory. Models are not bundled. The first load can be slow."
             error={aspectErrors?.model?.message}
           >
@@ -473,7 +464,7 @@ function AspectSettings({
           </DocsField>
           <p className="text-xs text-muted-foreground">
             Mount models when using Docker. See{" "}
-            <DocsTextLink page="gettingStarted" hash={DOCS_HASH.textModels}>
+            <DocsTextLink link="textModels">
               Getting started
             </DocsTextLink>
             .
@@ -486,7 +477,7 @@ function AspectSettings({
           <DocsField
             label="min"
             htmlFor={`aspect-${index}-min`}
-            page="resolverNumber"
+            link="resolverNumber"
             blurb="Lower bound of the value range. Default 0."
             error={aspectErrors?.min?.message}
           >
@@ -498,7 +489,7 @@ function AspectSettings({
           <DocsField
             label="max"
             htmlFor={`aspect-${index}-max`}
-            page="resolverNumber"
+            link="resolverNumber"
             blurb="Upper bound. Must be greater than min. Values must stay in range."
             error={aspectErrors?.max?.message}
           >
@@ -514,7 +505,7 @@ function AspectSettings({
         <div className="grid gap-3">
           <DocsField
             label="Granularities"
-            page="resolverDatetime"
+            link="resolverDatetime"
             docsLabel="DateTime granularities"
             blurb="timestamp and weekday need Aspected 0.3.0 or later. format is only used in the legacy single-granularity mode."
             error={aspectErrors?.granularities?.message}
@@ -550,7 +541,7 @@ function AspectSettings({
             <DocsField
               label="format (legacy)"
               htmlFor={`aspect-${index}-format`}
-              page="resolverDatetime"
+              link="resolverDatetime"
               blurb="strftime format used only for the single-granularity legacy mode."
               mono
             >
@@ -562,7 +553,7 @@ function AspectSettings({
             <DocsField
               label="minYear"
               htmlFor={`aspect-${index}-min-year`}
-              page="resolverDatetime"
+              link="resolverDatetime"
               blurb="Inclusive minimum year when granularity includes year or timestamp. Default 1970."
               error={aspectErrors?.minYear?.message}
               mono
@@ -575,7 +566,7 @@ function AspectSettings({
             <DocsField
               label="maxYear"
               htmlFor={`aspect-${index}-max-year`}
-              page="resolverDatetime"
+              link="resolverDatetime"
               blurb="Inclusive maximum year when granularity includes year or timestamp. Default 2030."
               error={aspectErrors?.maxYear?.message}
               mono
@@ -593,7 +584,7 @@ function AspectSettings({
         <DocsField
           label="numDims"
           htmlFor={`aspect-${index}-dims`}
-          page="resolverRaw"
+          link="resolverRaw"
           blurb="Expected length of the pre-computed float array."
           error={aspectErrors?.numDims?.message}
           mono
@@ -609,7 +600,7 @@ function AspectSettings({
         <div className="grid gap-2">
           <DocsField
             label="values JSON"
-            page="resolverDict"
+            link="resolverDict"
             description="Licensed in Aspected 0.3.0 or later. Keys map to numbers, then a radial embedding like the number resolver."
             error={aspectErrors?.dictJson?.message}
           >
