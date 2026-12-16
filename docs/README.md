@@ -33,7 +33,7 @@ Index of tutorials: [tutorials/README.md](tutorials/README.md).
 | Page                            | What it covers                                           |
 | ------------------------------- | -------------------------------------------------------- |
 | [Overview](overview.md)         | What Studio is, MVP scope, screen map                    |
-| [Architecture](architecture.md) | Design decisions behind preview, scorecard, storage      |
+| [Architecture](architecture.md) | Design behind preview, scorecard, storage, docs links    |
 | [Connections](connections.md)   | Servers, `/studio/` base, CORS, tokens, reconnect        |
 | [Indexes](indexes.md)           | Create, schema, documents, search, Request Inspector     |
 | [Playground](playground.md)     | Ranking, Live/Preview/Stale, Compare A/B                 |

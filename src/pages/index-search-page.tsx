@@ -56,7 +56,6 @@ import {
   type StoredAspect,
 } from "@/lib/aspected/types.ts"
 import { usedExplanation } from "@/lib/aspected/explanation.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 import { prettyJson } from "@/lib/pretty-json.ts"
 
 const columnHelper = createDataTableColumnHelper<SearchResultRow>()
@@ -71,8 +70,7 @@ const columns = columnHelper.columns([
       <span className="inline-flex items-center">
         Distance
         <DocsHelpIcon
-          page="resolvers"
-          hash={DOCS_HASH.inspectingResolvers}
+          link="inspectingResolvers"
           label="Distance"
           blurb="Lower is closer. Omitted aspects do not contribute."
         />
@@ -84,8 +82,7 @@ const columns = columnHelper.columns([
       <span className="inline-flex items-center">
         Explanation
         <DocsHelpIcon
-          page="resolvers"
-          hash={DOCS_HASH.inspectingResolvers}
+          link="inspectingResolvers"
           label="Search explanation"
         />
       </span>
@@ -286,19 +283,13 @@ export function IndexSearchPage() {
         <p className="text-sm text-muted-foreground">
           Leave an aspect blank to keep it sparse. Combine aspects as in the
           {" "}
-          <DocsTextLink
-            page="resolvers"
-            hash={DOCS_HASH.combiningResolvers}
-          >
+          <DocsTextLink link="combiningResolvers">
             resolver docs
           </DocsTextLink>
           .
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <PageDocsButton
-            page="resolvers"
-            hash={DOCS_HASH.combiningResolvers}
-          />
+          <PageDocsButton link="combiningResolvers" />
           <Button
             type="button"
             variant="outline"
@@ -403,8 +394,7 @@ export function IndexSearchPage() {
                   <DocsField
                     label="k"
                     htmlFor="k"
-                    page="tutorial"
-                    hash={DOCS_HASH.tutorialSearch}
+                    link="tutorialSearch"
                     blurb="Positive integer. How many nearest neighbours to return."
                     error={errors.k?.message}
                     mono
@@ -463,8 +453,7 @@ export function IndexSearchPage() {
                             withExplanation
                             <span className="-ml-1.5">
                               <DocsHelpIcon
-                                page="resolvers"
-                                hash={DOCS_HASH.inspectingResolvers}
+                                link="inspectingResolvers"
                                 label="withExplanation"
                               />
                             </span>
@@ -491,8 +480,7 @@ export function IndexSearchPage() {
                     <DocsField
                       label="accessFilter"
                       htmlFor="access-filter"
-                      page="accessControl"
-                      hash={DOCS_HASH.accessFiltering}
+                      link="accessFiltering"
                       description="Comma-separated keys. Documents need at least one match. [null] is not the same as omitting the filter."
                       mono
                     >
@@ -516,8 +504,7 @@ export function IndexSearchPage() {
                             Include documents with no access keys
                             <span className="-ml-1.5">
                               <DocsHelpIcon
-                                page="accessControl"
-                                hash={DOCS_HASH.accessNull}
+                                link="accessNull"
                                 label="Documents with no access keys"
                               />
                             </span>

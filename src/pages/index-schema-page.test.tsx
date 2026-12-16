@@ -107,14 +107,11 @@ describe("IndexSchemaPage", () => {
     expect(screen.getByText("Cosine")).toBeInTheDocument()
     expect(
       screen.getByRole("link", { name: "Open docs: Index dimensions" }),
-    ).toHaveAttribute("href", docsUrl(INDEX_FIELD_DOCS.numDims.page))
+    ).toHaveAttribute("href", docsUrl(INDEX_FIELD_DOCS.numDims.link))
     expect(screen.getByRole("link", { name: "Open docs: ID size" }))
-      .toHaveAttribute(
-        "href",
-        docsUrl(INDEX_FIELD_DOCS.idSize.page, INDEX_FIELD_DOCS.idSize.hash),
-      )
+      .toHaveAttribute("href", docsUrl(INDEX_FIELD_DOCS.idSize.link))
     expect(screen.getByRole("link", { name: "Open docs: Distance" }))
-      .toHaveAttribute("href", docsUrl(INDEX_FIELD_DOCS.distanceType.page))
+      .toHaveAttribute("href", docsUrl(INDEX_FIELD_DOCS.distanceType.link))
   })
 
   it("opens HNSW docs from the page button, not a heading icon", async () => {

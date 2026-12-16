@@ -101,6 +101,7 @@ against the cheat sheet stays a human read.
 | Seed movies         | `deno task seed:movies`      | TMDB 5000 `movies` index            |
 | Check movies        | `deno task check:movies`     | Offline (and `--live`) golden check |
 | Verify tutorial 5   | `deno task verify:tutorials` | Grade the demo set headless         |
+| Check docs links    | `deno task check:docs-links` | ID table (and `--live` link check)  |
 | Build               | `deno task build`            | Production assets in `dist/`        |
 | Build (desktop)     | `deno task build:desktop`    | Unsigned local `deno desktop` app   |
 | Preview             | `deno task preview`          | Serve production build              |
@@ -151,6 +152,14 @@ Or point any Vite session at an already running MkDocs server:
 ```bash
 VITE_DOCS_LOCAL=true deno task dev
 ```
+
+In-app docs links are permanent IDs in `src/lib/docs-catalog.ts`.
+`VITE_DOCS_REDIRECTS=true` makes a build open them on the `rdr.aspected.com`
+forwarding service instead of docs.aspected.com (off by default until that
+service is live). `deno task check:docs-links -- --live` checks every link
+against the docs site, or against local MkDocs with
+`--origin http://localhost:8000`. See
+[Architecture](docs/architecture.md#product-docs-links-use-permanent-ids).
 
 ## Releasing
 

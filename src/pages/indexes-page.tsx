@@ -189,7 +189,7 @@ export function IndexesPage() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-lg font-medium">Indexes</h1>
         <div className="flex items-center gap-2">
-          <PageDocsButton page="tutorial" />
+          <PageDocsButton link="tutorial" />
           <Button nativeButton={false} render={<Link to="/indexes/new" />}>
             Create index
           </Button>
@@ -207,8 +207,8 @@ export function IndexesPage() {
                 Create an index
               </Link>{" "}
               or follow the{" "}
-              <DocsTextLink page="tutorial">tutorial</DocsTextLink> and{" "}
-              <DocsTextLink page="gettingStarted">Getting started</DocsTextLink>
+              <DocsTextLink link="tutorial">tutorial</DocsTextLink> and{" "}
+              <DocsTextLink link="gettingStarted">Getting started</DocsTextLink>
               .
             </p>
           </div>

@@ -13,19 +13,19 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip.tsx"
-import { DOCS_PAGES, type DocsPage, docsUrl } from "@/lib/docs.ts"
+import { type DocsLink, docsLinkPage, docsUrl } from "@/lib/docs.ts"
 import { cn } from "@/lib/utils.ts"
 
-/** Props for components that always require a docs page reference. */
-type DocsPageProps = {
-  page: DocsPage
-  hash?: string
+/** Props for components that always require a docs link. */
+type DocsLinkProps = {
+  /** Permanent docs link from the catalog in `docs-catalog.ts`. */
+  link: DocsLink
   label?: string
   /** Tooltip text. Pass `null` to suppress the tooltip content entirely. */
   blurb?: string | null
 }
 
-type DocsHelpIconProps = DocsPageProps & {
+type DocsHelpIconProps = DocsLinkProps & {
   /** Hit target size. Defaults to `icon-xs`. Use `icon-sm` to match `Button size="sm"`. */
   size?: "icon-xs" | "icon-sm"
 }
@@ -39,23 +39,23 @@ type DocsHelpIconProps = DocsPageProps & {
  * does not sit in extra left and right gutters.
  */
 export function DocsHelpIcon({
-  page,
-  hash,
+  link,
   label,
   blurb,
   size = "icon-xs",
 }: DocsHelpIconProps) {
-  const title = label ?? DOCS_PAGES[page].title
+  const page = docsLinkPage(link)
+  const title = label ?? page.title
   // When blurb is explicitly passed use it; otherwise fall back to the catalog.
   // Pass blurb={null} to suppress the tooltip content entirely.
-  const text = blurb === null ? null : (blurb ?? DOCS_PAGES[page].blurb)
+  const text = blurb === null ? null : (blurb ?? page.blurb)
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger
           render={
             <a
-              href={docsUrl(page, hash)}
+              href={docsUrl(link)}
               target="_blank"
               rel="noopener noreferrer"
               data-docs-help=""
@@ -80,13 +80,12 @@ export function DocsHelpIcon({
  * Inline text link that opens docs in a new window.
  */
 export function DocsTextLink({
-  page,
-  hash,
+  link,
   children,
-}: DocsPageProps & { children: ReactNode }) {
+}: DocsLinkProps & { children: ReactNode }) {
   return (
     <a
-      href={docsUrl(page, hash)}
+      href={docsUrl(link)}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
@@ -101,9 +100,9 @@ export function DocsTextLink({
  * Header control that opens the docs page for the current Studio screen.
  * Hover shows a short blurb. Click does not navigate Studio.
  */
-export function PageDocsButton({ page, hash, label, blurb }: DocsPageProps) {
+export function PageDocsButton({ link, label, blurb }: DocsLinkProps) {
   const title = label ?? "Docs"
-  const text = blurb ?? DOCS_PAGES[page].blurb
+  const text = blurb ?? docsLinkPage(link).blurb
   return (
     <TooltipProvider>
       <Tooltip>
@@ -114,7 +113,7 @@ export function PageDocsButton({ page, hash, label, blurb }: DocsPageProps) {
               variant="outline"
               render={
                 <a
-                  href={docsUrl(page, hash)}
+                  href={docsUrl(link)}
                   target="_blank"
                   rel="noopener noreferrer"
                 />
@@ -134,9 +133,8 @@ export function PageDocsButton({ page, hash, label, blurb }: DocsPageProps) {
 type DocsFieldProps = {
   label: string
   htmlFor?: string
-  /** Optional docs page reference. When provided, a help icon is rendered next to the label. */
-  page?: DocsPage
-  hash?: string
+  /** Optional docs link. When provided, a help icon is rendered next to the label. */
+  link?: DocsLink
   docsLabel?: string
   blurb?: string | null
   description?: string
@@ -155,8 +153,7 @@ type DocsFieldProps = {
 export function DocsField({
   label,
   htmlFor,
-  page,
-  hash,
+  link,
   description,
   docsLabel,
   blurb,
@@ -172,11 +169,10 @@ export function DocsField({
             ? <span className="font-mono leading-none">{label}</span>
             : label}
         </FieldLabel>
-        {page
+        {link
           ? (
             <DocsHelpIcon
-              page={page}
-              hash={hash}
+              link={link}
               label={docsLabel ?? label}
               blurb={blurb ?? (description ? null : undefined)}
             />

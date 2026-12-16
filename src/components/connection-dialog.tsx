@@ -31,7 +31,6 @@ import {
   type SavedConnection,
 } from "@/lib/aspected/connection.ts"
 import { toastCaughtError } from "@/lib/aspected/user-error.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 
 type ConnectionDialogProps = {
   open: boolean
@@ -265,7 +264,7 @@ export function ConnectionDialog({
           <DocsField
             label="Server URL"
             htmlFor="connection-url"
-            page="gettingStarted"
+            link="gettingStarted"
             description={bundled
               ? "Defaults to this page origin. Studio and the API share the same host and port."
               : "Docker publishes Aspected on port 8080 by default."}
@@ -281,8 +280,7 @@ export function ConnectionDialog({
           <DocsField
             label="API token"
             htmlFor="connection-token"
-            page="security"
-            hash={DOCS_HASH.apiToken}
+            link="apiToken"
             description="Leave empty when the server has no staticApiToken. Otherwise paste ASPECTED_SERVER_STATIC_API_TOKEN as a Bearer token."
             error={form.formState.errors.apiToken?.message}
           >

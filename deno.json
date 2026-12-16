@@ -13,6 +13,7 @@
     "seed:movies": "deno run -A utility/seed-movies.ts",
     "check:movies": "deno run -A utility/check-movies.ts",
     "verify:tutorials": "deno run -A utility/verify-tutorials.ts",
+    "check:docs-links": "deno run --allow-net utility/check-docs-links.ts",
     "build": "deno run -A npm:vite build",
     "build:desktop": "./utility/build-desktop.sh",
     "preview": "deno run -A npm:vite preview",

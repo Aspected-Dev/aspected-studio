@@ -1,4 +1,3 @@
-import { DOCS_HASH } from "@/lib/docs.ts"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { z } from "zod"
 import { AspectedApiError } from "./client.ts"
@@ -32,10 +31,7 @@ describe("toUserFacingError", () => {
 
     expect(error.title).toBe("Authentication required")
     expect(error.description).toContain("paste the API token")
-    expect(error.docs).toEqual({
-      page: "security",
-      hash: DOCS_HASH.apiToken,
-    })
+    expect(error.docs).toBe("apiToken")
   })
 
   it("maps the unlicensed index cap", () => {
@@ -66,7 +62,7 @@ describe("toUserFacingError", () => {
 
     expect(error.title).toBe("Cannot reach Aspected")
     expect(error.description).toContain("Server URL")
-    expect(error.docs).toEqual({ page: "gettingStarted" })
+    expect(error.docs).toBe("gettingStarted")
   })
 
   it("formats Zod issues without dumping internals as the title", () => {
@@ -112,7 +108,7 @@ describe("toUserFacingError", () => {
       "Could not create index",
     )
     expect(error.title).toBe("License required")
-    expect(error.docs).toEqual({ page: "resolverDict" })
+    expect(error.docs).toBe("resolverDict")
   })
 })
 

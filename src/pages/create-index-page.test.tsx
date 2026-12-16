@@ -50,7 +50,7 @@ describe("CreateIndexPage", () => {
       screen.getByRole("link", { name: "Open docs: JSONPath" }),
     ).toHaveAttribute(
       "href",
-      docsUrl("resolvers", "jsonpath-expressions"),
+      docsUrl("jsonPath"),
     )
     expect(
       screen.getByRole("link", { name: "Open docs: enum resolver" }),

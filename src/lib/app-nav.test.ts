@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { DOCS_HASH } from "./docs.ts"
 import {
   breadcrumbsForLocation,
-  docsTargetForLocation,
+  docsLinkForLocation,
   indexPath,
   indexStudioUrl,
   parseStudioLocation,
@@ -90,40 +89,29 @@ describe("parseStudioLocation", () => {
   })
 })
 
-describe("docsTargetForLocation", () => {
+describe("docsLinkForLocation", () => {
   it("points disconnected sessions at Getting started", () => {
-    expect(docsTargetForLocation("/indexes/new", { connected: false }))
-      .toEqual({ page: "gettingStarted" })
+    expect(docsLinkForLocation("/indexes/new", { connected: false }))
+      .toBe("gettingStarted")
   })
 
-  it("maps Studio screens onto docs pages", () => {
-    expect(docsTargetForLocation("/")).toEqual({ page: "tutorial" })
-    expect(docsTargetForLocation("/indexes/new")).toEqual({
-      page: "resolvers",
-    })
-    expect(docsTargetForLocation("/indexes/movies")).toEqual({
-      page: "resolvers",
-    })
-    expect(docsTargetForLocation("/indexes/movies/docs")).toEqual({
-      page: "tutorial",
-      hash: DOCS_HASH.tutorialTrain,
-    })
-    expect(docsTargetForLocation("/indexes/movies/search")).toEqual({
-      page: "resolvers",
-      hash: DOCS_HASH.combiningResolvers,
-    })
-    expect(docsTargetForLocation("/indexes/movies/playground")).toEqual({
-      page: "resolvers",
-      hash: DOCS_HASH.inspectingResolvers,
-    })
-    expect(docsTargetForLocation("/indexes/movies/scorecard")).toEqual({
-      page: "resolvers",
-      hash: DOCS_HASH.inspectingResolvers,
-    })
-    expect(docsTargetForLocation("/indexes/movies/auto-tune")).toEqual({
-      page: "resolvers",
-      hash: DOCS_HASH.inspectingResolvers,
-    })
+  it("maps Studio screens onto docs links", () => {
+    expect(docsLinkForLocation("/")).toBe("tutorial")
+    expect(docsLinkForLocation("/indexes/new")).toBe("resolvers")
+    expect(docsLinkForLocation("/indexes/movies")).toBe("resolvers")
+    expect(docsLinkForLocation("/indexes/movies/docs")).toBe("tutorialTrain")
+    expect(docsLinkForLocation("/indexes/movies/search")).toBe(
+      "combiningResolvers",
+    )
+    expect(docsLinkForLocation("/indexes/movies/playground")).toBe(
+      "inspectingResolvers",
+    )
+    expect(docsLinkForLocation("/indexes/movies/scorecard")).toBe(
+      "inspectingResolvers",
+    )
+    expect(docsLinkForLocation("/indexes/movies/auto-tune")).toBe(
+      "inspectingResolvers",
+    )
   })
 })
 

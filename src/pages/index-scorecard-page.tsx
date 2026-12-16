@@ -97,7 +97,6 @@ import { toastCaughtError } from "@/lib/aspected/user-error.ts"
 import type { IndexDetail } from "@/lib/aspected/types.ts"
 import { tunedConfigsForIndex } from "@/lib/aspected/tuned-config.ts"
 import { TunedConfigLoader } from "@/components/tuned-config-loader.tsx"
-import { DOCS_HASH } from "@/lib/docs.ts"
 import { countLabel } from "@/lib/utils.ts"
 import { toast } from "sonner"
 
@@ -454,19 +453,13 @@ export function IndexScorecardPage() {
             Write down the searches that matter and the documents they should
             return, then measure a weight change instead of guessing. Grades
             come from the same{" "}
-            <DocsTextLink
-              page="resolvers"
-              hash={DOCS_HASH.inspectingResolvers}
-            >
+            <DocsTextLink link="inspectingResolvers">
               per-aspect explanations
             </DocsTextLink>{" "}
             the Playground uses.
           </p>
           <div className="flex shrink-0 items-center gap-2">
-            <PageDocsButton
-              page="resolvers"
-              hash={DOCS_HASH.inspectingResolvers}
-            />
+            <PageDocsButton link="inspectingResolvers" />
           </div>
         </div>
 
@@ -567,8 +560,7 @@ export function IndexScorecardPage() {
                       <DocsField
                         label="Default k"
                         htmlFor="golden-set-k"
-                        page="tutorial"
-                        hash={DOCS_HASH.tutorialSearch}
+                        link="tutorialSearch"
                         blurb="Cut-off every case is graded at unless it overrides it."
                         mono
                       >

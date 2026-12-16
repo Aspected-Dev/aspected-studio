@@ -16,6 +16,17 @@ and this project follows
 - gitleaks secret scan in CI, over the tree and over the commits of each pull
   request.
 - GitHub Actions are pinned to commit SHAs and kept current by Dependabot.
+- Every in-app link to the Aspected docs has a permanent ID, ready for the
+  `rdr.aspected.com` forwarding service so links survive docs reorganizations.
+  `VITE_DOCS_REDIRECTS=true` builds use it; it stays off until the service is
+  live. `deno task check:docs-links` prints the ID table and, with `--live`,
+  reports broken pages and headings.
+
+### Fixed
+
+- The API token help in the connection dialog and the Docs action on
+  authentication error toasts open the Static API Token section again. The docs
+  heading had lost its version suffix.
 
 ### Changed
 

@@ -26,9 +26,9 @@ export function WelcomePage() {
             : "Connect to an Aspected server, or add one to the saved list, to browse indexes. The default Docker port is 8080."}
         </p>
         <p className="text-sm text-muted-foreground">
-          <DocsTextLink page="gettingStarted">Getting started</DocsTextLink>
+          <DocsTextLink link="gettingStarted">Getting started</DocsTextLink>
           {" "}
-          and the <DocsTextLink page="tutorial">tutorial</DocsTextLink>{" "}
+          and the <DocsTextLink link="tutorial">tutorial</DocsTextLink>{" "}
           cover running the server and creating a first index.
         </p>
       </div>

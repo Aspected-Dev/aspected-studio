@@ -107,6 +107,49 @@ Help text for Precision, Recall, MRR, nDCG, MAP, and chips lives in
 `src/lib/aspected/relevance.ts` beside the formulas, and the UI reads it from
 there. Do not invent a second copy in a component without updating that module.
 
+## Product docs links use permanent IDs
+
+Help icons, the Get help menu, the `?` shortcut, and error toasts open pages on
+docs.aspected.com. Those URLs come from mkdocs file names, folders, and heading
+slugs, so a docs reorganization breaks them. Studio feels that more than most
+consumers: the Aspected image pins a Studio build, and desktop installs stay on
+their version, while docs.aspected.com always serves the latest docs. It has
+already happened: `/configuration/` and `/user-manual/access-control/` moved
+(now 404), and the API token heading lost its `-010` version suffix.
+
+So Studio never builds a docs URL from a path at a call site. Every target is
+one entry in `DOCS_LINKS` (`src/lib/docs-catalog.ts`), one per page and one per
+heading, each with a permanent numeric `id`. Components take a `link` key
+(`<DocsHelpIcon link="apiToken" />`), and `docsUrl(link)` in `src/lib/docs.ts`
+builds the URL in one of three modes, fixed at build time:
+
+| Mode       | Flag                       | URL                                       |
+| ---------- | -------------------------- | ----------------------------------------- |
+| `direct`   | default                    | `https://docs.aspected.com/{path}#{hash}` |
+| `local`    | `VITE_DOCS_LOCAL=true`     | `http://localhost:8000/{path}#{hash}`     |
+| `redirect` | `VITE_DOCS_REDIRECTS=true` | `https://rdr.aspected.com/{id}`           |
+
+`redirect` mode targets a forwarding service (tracked in an Aspected story) that
+maps each ID to the current page and heading. Once it is live, flipping the
+`VITE_DOCS_REDIRECTS` default in `vite.config.ts` means a docs move only needs a
+mapping update, not a new Studio release. Until then builds ship in `direct`
+mode, and the IDs are not public yet, so they can still change if the service
+owner picks another numbering.
+
+Rules once IDs are public:
+
+- IDs are append only. A new target gets the next unused number.
+- Never change or reuse an ID, even for a removed link: shipped builds still
+  open it. `src/lib/docs-catalog.test.ts` pins the full table.
+- When the docs move, update the forwarding mapping and the entry's
+  `page`/`hash` (still used by `direct` and `local` mode). Leave the ID alone.
+
+`deno task check:docs-links` prints the ID to URL table as JSON, which is the
+mapping the forwarding service needs. Add `--live` to fetch each page and report
+missing pages, moved pages, and missing headings. Run it when the docs change
+and before a release. It reaches the network, so it is not part of
+`deno task ci`.
+
 ## Persistence boundaries
 
 | Data                  | Where                      | Survives refresh                                  |

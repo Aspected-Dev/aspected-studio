@@ -1,4 +1,4 @@
-import { DOCS_HASH, type DocsTarget } from "@/lib/docs.ts"
+import type { DocsLink } from "@/lib/docs.ts"
 
 /** Page within an index: schema is the index root. */
 export type IndexPage =
@@ -109,37 +109,37 @@ function indexPageLabel(page: IndexPage): string {
 }
 
 /**
- * Docs page that matches the current Studio screen.
+ * Docs link that matches the current Studio screen.
  * Disconnected sessions always point at Getting started.
  */
-export function docsTargetForLocation(
+export function docsLinkForLocation(
   pathname: string,
   options: { connected?: boolean } = {},
-): DocsTarget {
+): DocsLink {
   if (options.connected === false) {
-    return { page: "gettingStarted" }
+    return "gettingStarted"
   }
 
   const location = parseStudioLocation(pathname)
   if (location.kind === "create") {
-    return { page: "resolvers" }
+    return "resolvers"
   }
   if (location.kind === "index") {
     if (location.page === "docs") {
-      return { page: "tutorial", hash: DOCS_HASH.tutorialTrain }
+      return "tutorialTrain"
     }
     if (location.page === "search") {
-      return { page: "resolvers", hash: DOCS_HASH.combiningResolvers }
+      return "combiningResolvers"
     }
     if (
       location.page === "playground" || location.page === "scorecard" ||
       location.page === "auto-tune"
     ) {
-      return { page: "resolvers", hash: DOCS_HASH.inspectingResolvers }
+      return "inspectingResolvers"
     }
-    return { page: "resolvers" }
+    return "resolvers"
   }
-  return { page: "tutorial" }
+  return "tutorial"
 }
 
 /**

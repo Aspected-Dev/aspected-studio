@@ -34,7 +34,6 @@ import {
 import { toastCaughtError } from "@/lib/aspected/user-error.ts"
 import type { IndexDetail } from "@/lib/aspected/types.ts"
 import { indexPath } from "@/lib/app-nav.ts"
-import { DOCS_HASH } from "@/lib/docs.ts"
 import { toast } from "sonner"
 
 /**
@@ -183,8 +182,7 @@ export function IndexAutoTunePage() {
           </p>
         </div>
         <PageDocsButton
-          page="resolvers"
-          hash={DOCS_HASH.inspectingResolvers}
+          link="inspectingResolvers"
           label="Docs"
           blurb="Auto-tune runs many Live searches. Point it at a non-serving connection when you can."
         />
